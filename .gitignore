@@ -1,0 +1,72 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Virtual environments
+.env
+.venv/
+env/
+venv/
+ENV/
+virtualenv/
+
+# Streamlit personal cache / credentials
+.streamlit/credentials.toml
+
+# IDE / Editor files
+.vscode/
+.idea/
+
+# Agent symlinks and internal logs
+.agents/
+.claude/
+.system_generated/
+scratch/
+
+# Binary executables & standalone compiler tools
+bin/
+*.exe
+*.dll
+
+# Temporary test files & preview renders
+test_*
+test.*
+*_preview.png
+
+# TeX build artifacts & temporary files
+build/
+*.aux
+*.log
+*.out
+*.toc
+*.xdv
+*.synctex.gz
+
+# UI reference folders
+ui-main/
+magicui-main/
+
+# AI Agent Context & Handoff files
+GEMINI.md
+PROJECT_CONTEXT_HANDOFF.md
+PROJECT_BLUEPRINT_MASTER.md
+SESSION_HANDOFF.md
+new.md
+
+# Internal LaTeX templates & build scripts (keep local only)
+form-paper/
+scripts/
+references/
+docs/*_Overleaf.zip
+share_for_teammate/
+share_for_teammate.zip
