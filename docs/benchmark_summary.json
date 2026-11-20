@@ -1,0 +1,20 @@
+{
+  "NumPy Scratch": {
+    "ROC-AUC": 0.8579,
+    "PR-AUC": 0.698,
+    "F1-Macro": 0.7597,
+    "Optimal Threshold": 0.64
+  },
+  "Scikit-Learn": {
+    "ROC-AUC": 0.8607,
+    "PR-AUC": 0.7015,
+    "F1-Macro": 0.7421,
+    "Optimal Threshold": 0.5
+  },
+  "LightGBM": {
+    "ROC-AUC": 0.8547,
+    "PR-AUC": 0.6865,
+    "F1-Macro": 0.7417,
+    "Optimal Threshold": 0.5
+  }
+}
