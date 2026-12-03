@@ -1,0 +1,39 @@
+GIẢI ĐÁP THẮC MẮC KỸ THUẬT & KINH TẾ DỰ ÁN TELCO CHURN
+====================================================================
+
+Question 1: Tại sao cần đo độ trễ suy luận (inference latency) cho từng thuê bao?
+--------------------------------------------------------------------
+Trả lời:
+Trong bài toán giữ chân khách hàng viễn thông, độ trễ suy luận cho từng thuê bao (tính bằng mili giây/thuê bao) là chỉ số bắt buộc phải đo lường vì 3 lý do thực tế sau:
+
+1. Phục vụ tương tác thời gian thực (Real-time CSKH & What-If):
+   Khi khách hàng gọi lên tổng đài hoặc khi nhân viên CSKH mở hồ sơ thuê bao trên dashboard Streamlit / hệ thống CRM, mô hình không chỉ chấm điểm 1 lần mà còn phải chạy lại nhiều lần liên tục mỗi khi nhân viên kéo thanh trượt thử nghiệm các phương án giảm giá hay đổi gói cước (What-If simulation). Nếu mỗi lần suy luận mất vài trăm mili giây đến vài giây, giao diện sẽ bị giật lag; ngược lại với độ trễ < 0.001 ms (và toàn luồng API < 15 ms), phản hồi diễn ra tức thì.
+
+2. Chấm điểm hàng loạt trên tập thuê bao quy mô lớn (Batch Scoring):
+   Các nhà mạng viễn thông thường quản lý từ vài triệu đến hàng chục triệu thuê bao hoạt động. Khi chạy quét rủi ro định kỳ hàng đêm hoặc hàng tuần trên 10 triệu thuê bao, sự chênh lệch giữa 0.001 ms và 0.006 ms (như giữa Logistic Regression và cây quyết định GBDT) sẽ tạo ra chênh lệch lớn về thời gian tính toán tổng thể và chi phí thuê máy chủ (CPU/RAM).
+
+3. Căn cứ đánh đổi giữa độ phức tạp mô hình và tốc độ vận hành:
+   Đo độ trễ giúp chứng minh rằng mô hình tuyến tính Weighted L2 Logistic Regression vừa đạt chất lượng dự báo tương đương với mô hình cây phức tạp (LightGBM), lại nhanh hơn gấp nhiều lần, giúp tối ưu chi phí hạ tầng khi triển khai thực tế.
+
+
+Question 2: Vì sao có công thức lợi nhuận NRV và giải thích cách rút gọn về ARPU_mới × 12?
+--------------------------------------------------------------------
+Trả lời:
+Công thức (13) tính Giá trị Giữ chân Thuần (Net Retained Value - NRV) rút gọn về đúng ARPU_mới × 12 vì lý do đại số đơn giản và bản chất dòng tiền kinh doanh:
+
+1. Về mặt đại số:
+   NRV = (ARPU_cũ × 12) - [(ARPU_cũ - ARPU_mới) × 12]
+       = 12 × ARPU_cũ - 12 × ARPU_cũ + 12 × ARPU_mới
+       = ARPU_mới × 12
+
+   Hai đại lượng (ARPU_cũ × 12) tự triệt tiêu lẫn nhau.
+
+2. Về mặt ý nghĩa kinh tế:
+   - (ARPU_cũ × 12) là DOANH THU GỐC sẽ bị mất trắng trong 1 năm nếu khách hàng rời mạng:
+     $89.50 × 12 = $1,074.00
+   - [(ARPU_cũ - ARPU_mới) × 12] là PHẦN TIỀN NHÀ MẠNG CHẤP NHẬN GIẢM GIÁ (chi phí chiết khấu ưu đãi 30%) để níu chân khách hàng ở lại:
+     $26.85 × 12 = $322.20
+   - Khi lấy tổng doanh thu giữ được trừ đi phần đã chiết khấu cho khách hàng, số tiền thực tế nhà mạng thu về trong 12 tháng chính là CƯỚC MỚI SAU GIẢM GIÁ NHÂN VỚI 12 THÁNG:
+     $1,074.00 - $322.20 = $62.65 × 12 = $751.80 / thuê bao.
+
+*(Lưu ý mở rộng: Công thức rút gọn trên đúng trong trường hợp chi phí ưu đãi chỉ nằm ở việc giảm giá cước hàng tháng. Nếu doanh nghiệp có phát sinh thêm chi phí tặng quà vật lý hoặc chi phí vận hành CSKH cố định C_ops, công thức đầy đủ sẽ là: NRV = (ARPU_mới × 12) - C_ops).*
