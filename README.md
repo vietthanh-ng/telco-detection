@@ -36,7 +36,11 @@ Hệ thống dự báo sớm nguy cơ khách hàng rời mạng (Customer Churn)
 ├── src/                     # Tiền xử lý, huấn luyện, giải thích mô hình & đề xuất giữ chân
 ├── api/                     # Dịch vụ REST API (FastAPI)
 ├── app/                     # Giao diện web cho nhân viên CSKH (Streamlit)
+├── charts/                  # Đồ thị sinh ra từ dữ liệu và mô hình thật
 ├── docs/                    # Báo cáo khoa học PDF (Việt/Anh) & số liệu đối chứng
+├── generate_charts.py       # Sinh đồ thị (chạy qua run_charts)
+├── run_streamlit.sh / .bat  # Chạy giao diện web một chạm
+├── run_charts.sh / .bat     # Sinh đồ thị một chạm
 └── requirements.txt         # Danh sách thư viện cần cài đặt
 ```
 
@@ -50,8 +54,9 @@ pip install -r requirements.txt
 ```
 
 ### Khởi chạy nhanh
-- **macOS / Linux:** `chmod +x run.sh && ./run.sh`
-- **Windows:** chạy `run.bat` hoặc `.\run.ps1`
+- **Mở giao diện web Streamlit:** macOS / Linux chạy `./run_streamlit.sh` (nếu chưa có quyền: `chmod +x run_*.sh`), Windows nhấp đúp `run_streamlit.bat`
+- **Vẽ lại toàn bộ đồ thị từ dữ liệu thật:** macOS / Linux chạy `./run_charts.sh`, Windows nhấp đúp `run_charts.bat` (ảnh lưu trong thư mục `charts/`)
+- Lần chạy đầu tiên script tự cài thư viện từ `requirements.txt` (cần Python 3.9 trở lên).
 
 ### Chạy thủ công từng thành phần
 ```bash

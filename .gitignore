@@ -71,3 +71,10 @@ suafile/
 docs/*_Overleaf.zip
 share_for_teammate/
 share_for_teammate.zip
+
+# Local-only docs & figures (repo keeps only the 2 IEEE PDFs + benchmark_summary.json in docs/)
+docs/figures/
+docs/CO_SO_LY_THUYET_CONG_THUC.md
+docs/GIAI_DAP_THAC_MAC.txt
+HUST_slide_template.pptx
+*Project Group Registration*.pdf
