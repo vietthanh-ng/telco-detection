@@ -1,6 +1,15 @@
+"""Training and benchmarking pipeline (single source of truth for all reported results).
+
+`python src/train.py` retrains the NumPy model, benchmarks it against
+Scikit-Learn and LightGBM on the same 70/10/20 stratified split, and writes
+docs/benchmark_summary.json. `run_benchmark()` is also imported by
+generate_charts.py so that charts and tables always come from the same run.
+"""
 import json
 import os
 import sys
+import time
+
 import numpy as np
 import pandas as pd
 
@@ -13,102 +22,98 @@ if project_root not in sys.path:
 
 from src.preprocessing import TelcoDataPreprocessor, stratified_train_test_split
 from src.model import LogisticRegressionFromScratch, ModelEvaluator
-from src.retention import TelcoModelExplainer, PrescriptiveRetentionEngine
+
+# Hyperparameters of the primary model (reported in the papers)
+LEARNING_RATE = 0.08
+NUM_ITERATIONS = 1500
+LAMBDA_REG = 0.005
+PATIENCE = 40
+SEED = 42
 
 
-def main():
+def _latency_ms_per_record(predict_fn, X, n_calls=300):
+    """Median single-record inference time in milliseconds (one subscriber per call)."""
+    rows = [X[i:i + 1] for i in range(min(n_calls, len(X)))]
+    predict_fn(rows[0])  # warm-up
+    times = []
+    for r in rows:
+        t0 = time.perf_counter()
+        predict_fn(r)
+        times.append(time.perf_counter() - t0)
+    return float(np.median(times)) * 1000.0
+
+
+def run_benchmark(save_artifacts=False):
     data_path = os.path.join(project_root, "data", "WA_Fn-UseC_-Telco-Customer-Churn.csv")
     if not os.path.exists(data_path):
         raise FileNotFoundError(f"Dataset not found at {data_path}")
-
     df_raw = pd.read_csv(data_path)
 
     preprocessor = TelcoDataPreprocessor()
     X, y = preprocessor.fit_transform(df_raw, target_col="Churn")
+    if save_artifacts:
+        preprocessor.save_state(os.path.join(current_dir, "preprocessor_state.json"))
 
-    state_path = os.path.join(current_dir, "preprocessor_state.json")
-    preprocessor.save_state(state_path)
+    X_tv, X_test, y_tv, y_test = stratified_train_test_split(X, y, test_size=0.2, random_state=SEED)
+    X_train, X_val, y_train, y_val = stratified_train_test_split(X_tv, y_tv, test_size=0.125, random_state=SEED)
 
-    X_train_val, X_test, y_train_val, y_test = stratified_train_test_split(X, y, test_size=0.2, random_state=42)
-    X_train, X_val, y_train, y_val = stratified_train_test_split(X_train_val, y_train_val, test_size=0.125, random_state=42)
-
-    scratch_model = LogisticRegressionFromScratch(
-        learning_rate=0.08,
-        num_iterations=1500,
-        lambda_reg=0.005,
-        class_weight="balanced",
-        early_stopping=True,
-        patience=40,
-        random_state=42,
+    scratch = LogisticRegressionFromScratch(
+        learning_rate=LEARNING_RATE, num_iterations=NUM_ITERATIONS, lambda_reg=LAMBDA_REG,
+        class_weight="balanced", early_stopping=True, patience=PATIENCE, random_state=SEED,
     )
-    scratch_model.fit(X_train, y_train, eval_set=(X_val, y_val))
-    prob_scratch = scratch_model.predict_proba(X_test)[:, 1]
-
-    optimal_th, _ = ModelEvaluator.find_optimal_threshold(y_val, scratch_model.predict_proba(X_val)[:, 1], metric="f1_macro")
-    _, _, roc_auc_scratch = ModelEvaluator.roc_curve_and_auc(y_test, prob_scratch)
-    _, _, pr_auc_scratch = ModelEvaluator.pr_curve_and_auc(y_test, prob_scratch)
-    metrics_scratch = ModelEvaluator.compute_basic_metrics(y_test, (prob_scratch >= optimal_th).astype(int))
-
-    weights_npz = os.path.join(current_dir, "scratch_lr_weights.npz")
-    weights_json = os.path.join(current_dir, "model_weights.json")
-    scratch_model.save_weights(weights_npz)
-    scratch_model.save_weights(weights_json)
+    scratch.fit(X_train, y_train, eval_set=(X_val, y_val))
+    if save_artifacts:
+        scratch.save_weights(os.path.join(current_dir, "scratch_lr_weights.npz"))
+        scratch.save_weights(os.path.join(current_dir, "model_weights.json"))
 
     from sklearn.linear_model import LogisticRegression
-    sklearn_model = LogisticRegression(class_weight="balanced", max_iter=1000, random_state=42)
-    sklearn_model.fit(X_train, y_train)
-    prob_sklearn = sklearn_model.predict_proba(X_test)[:, 1]
-
-    _, _, roc_auc_sklearn = ModelEvaluator.roc_curve_and_auc(y_test, prob_sklearn)
-    _, _, pr_auc_sklearn = ModelEvaluator.pr_curve_and_auc(y_test, prob_sklearn)
-    metrics_sklearn = ModelEvaluator.compute_basic_metrics(y_test, (prob_sklearn >= 0.5).astype(int))
-
+    sk = LogisticRegression(class_weight="balanced", max_iter=1000, random_state=SEED).fit(X_train, y_train)
+    models = {
+        "NumPy Scratch": (scratch.predict_proba, scratch),
+        "Scikit-Learn": (sk.predict_proba, sk),
+    }
     try:
         from lightgbm import LGBMClassifier
-        lgbm_model = LGBMClassifier(
-            n_estimators=120,
-            learning_rate=0.05,
-            scale_pos_weight=2.76,
-            random_state=42,
-            verbosity=-1
-        )
-        lgbm_model.fit(X_train, y_train)
-        prob_lgbm = lgbm_model.predict_proba(X_test)[:, 1]
-        _, _, roc_auc_lgbm = ModelEvaluator.roc_curve_and_auc(y_test, prob_lgbm)
-        _, _, pr_auc_lgbm = ModelEvaluator.pr_curve_and_auc(y_test, prob_lgbm)
-        metrics_lgbm = ModelEvaluator.compute_basic_metrics(y_test, (prob_lgbm >= 0.5).astype(int))
-    except Exception:
-        roc_auc_lgbm, pr_auc_lgbm = roc_auc_sklearn, pr_auc_sklearn
-        metrics_lgbm = metrics_sklearn
+        lgbm = LGBMClassifier(n_estimators=120, learning_rate=0.05, scale_pos_weight=2.76,
+                              random_state=SEED, verbosity=-1).fit(X_train, y_train)
+        models["LightGBM"] = (lgbm.predict_proba, lgbm)
+    except Exception as exc:  # e.g. missing libomp on macOS
+        print(f"LightGBM unavailable ({exc.__class__.__name__}) - skipped")
 
-    benchmark_results = {
-        "NumPy Scratch": {
-            "ROC-AUC": round(roc_auc_scratch, 4),
-            "PR-AUC": round(pr_auc_scratch, 4),
-            "F1-Macro": round(metrics_scratch["f1_macro"], 4),
-            "Optimal Threshold": round(optimal_th, 2)
-        },
-        "Scikit-Learn": {
-            "ROC-AUC": round(roc_auc_sklearn, 4),
-            "PR-AUC": round(pr_auc_sklearn, 4),
-            "F1-Macro": round(metrics_sklearn["f1_macro"], 4),
-            "Optimal Threshold": 0.5
-        },
-        "LightGBM": {
-            "ROC-AUC": round(roc_auc_lgbm, 4),
-            "PR-AUC": round(pr_auc_lgbm, 4),
-            "F1-Macro": round(metrics_lgbm["f1_macro"], 4),
-            "Optimal Threshold": 0.5
+    results, probs = {}, {}
+    for name, (predict_proba, _) in models.items():
+        p_val = predict_proba(X_val)[:, 1]
+        p_test = predict_proba(X_test)[:, 1]
+        thr, _ = ModelEvaluator.find_optimal_threshold(y_val, p_val, metric="f1_macro")
+        m = ModelEvaluator.compute_basic_metrics(y_test, (p_test >= thr).astype(int))
+        results[name] = {
+            "ROC-AUC": round(ModelEvaluator.roc_curve_and_auc(y_test, p_test)[2], 4),
+            "PR-AUC": round(ModelEvaluator.pr_curve_and_auc(y_test, p_test)[2], 4),
+            "F1-Macro": round(m["f1_macro"], 4),
+            "Recall": round(m["recall"], 4),
+            "Precision": round(m["precision"], 4),
+            "Optimal Threshold": round(thr, 2),
+            "TP": int(m["tp"]), "FP": int(m["fp"]), "TN": int(m["tn"]), "FN": int(m["fn"]),
+            "Latency ms/record": round(_latency_ms_per_record(predict_proba, X_test), 4),
         }
+        probs[name] = p_test
+
+    sizes = {"train": len(y_train), "val": len(y_val), "test": len(y_test), "features": int(X.shape[1])}
+    return {
+        "results": results, "probs": probs, "scratch": scratch, "preprocessor": preprocessor,
+        "y_test": y_test, "sizes": sizes,
     }
 
-    print("\nBENCHMARK RESULTS:")
-    print(json.dumps(benchmark_results, indent=2))
 
+def main():
+    out = run_benchmark(save_artifacts=True)
+    print("\nBENCHMARK RESULTS:")
+    print(json.dumps(out["results"], indent=2))
+    print("Split sizes:", out["sizes"])
     docs_dir = os.path.join(project_root, "docs")
     os.makedirs(docs_dir, exist_ok=True)
     with open(os.path.join(docs_dir, "benchmark_summary.json"), "w", encoding="utf-8") as f:
-        json.dump(benchmark_results, f, indent=2)
+        json.dump(out["results"], f, indent=2)
 
 
 if __name__ == "__main__":

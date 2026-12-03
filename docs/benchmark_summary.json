@@ -3,18 +3,39 @@
     "ROC-AUC": 0.8579,
     "PR-AUC": 0.698,
     "F1-Macro": 0.7597,
-    "Optimal Threshold": 0.64
+    "Recall": 0.6845,
+    "Precision": 0.6244,
+    "Optimal Threshold": 0.64,
+    "TP": 256,
+    "FP": 154,
+    "TN": 881,
+    "FN": 118,
+    "Latency ms/record": 0.0037
   },
   "Scikit-Learn": {
     "ROC-AUC": 0.8607,
     "PR-AUC": 0.7015,
-    "F1-Macro": 0.7421,
-    "Optimal Threshold": 0.5
+    "F1-Macro": 0.7609,
+    "Recall": 0.6684,
+    "Precision": 0.6361,
+    "Optimal Threshold": 0.67,
+    "TP": 250,
+    "FP": 143,
+    "TN": 892,
+    "FN": 124,
+    "Latency ms/record": 0.03
   },
   "LightGBM": {
     "ROC-AUC": 0.8547,
     "PR-AUC": 0.6865,
-    "F1-Macro": 0.7417,
-    "Optimal Threshold": 0.5
+    "F1-Macro": 0.7465,
+    "Recall": 0.6337,
+    "Precision": 0.6237,
+    "Optimal Threshold": 0.64,
+    "TP": 237,
+    "FP": 143,
+    "TN": 892,
+    "FN": 137,
+    "Latency ms/record": 0.1723
   }
 }
