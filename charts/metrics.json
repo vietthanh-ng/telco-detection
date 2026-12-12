@@ -1,0 +1,94 @@
+{
+  "benchmark": {
+    "NumPy Scratch": {
+      "ROC-AUC": 0.8579,
+      "PR-AUC": 0.698,
+      "F1-Macro": 0.7597,
+      "Recall": 0.6845,
+      "Precision": 0.6244,
+      "Optimal Threshold": 0.64,
+      "TP": 256,
+      "FP": 154,
+      "TN": 881,
+      "FN": 118,
+      "Latency ms/record": 0.0037
+    },
+    "Scikit-Learn": {
+      "ROC-AUC": 0.8607,
+      "PR-AUC": 0.7015,
+      "F1-Macro": 0.7609,
+      "Recall": 0.6684,
+      "Precision": 0.6361,
+      "Optimal Threshold": 0.67,
+      "TP": 250,
+      "FP": 143,
+      "TN": 892,
+      "FN": 124,
+      "Latency ms/record": 0.0313
+    }
+  },
+  "sizes": {
+    "train": 4930,
+    "val": 704,
+    "test": 1409,
+    "features": 30
+  },
+  "best_epoch": 1500,
+  "epochs_run": 1500,
+  "top_weights": {
+    "tenure": -0.883,
+    "Contract_Two year": -0.802,
+    "OnlineSecurity_Yes": -0.47,
+    "InternetService_Fiber optic": 0.466,
+    "Contract_One year": -0.427,
+    "TechSupport_Yes": -0.36,
+    "PaymentMethod_Electronic check": 0.357,
+    "MonthlyCharges": 0.34,
+    "SeniorCitizen_1": 0.276,
+    "PaperlessBilling_Yes": 0.273,
+    "PhoneService_Yes": -0.223,
+    "Dependents_Yes": -0.189,
+    "StreamingTV_Yes": 0.128,
+    "MultipleLines_No phone service": 0.128,
+    "OnlineBackup_Yes": -0.105,
+    "StreamingTV_No internet service": -0.102,
+    "OnlineSecurity_No internet service": -0.101,
+    "StreamingMovies_Yes": 0.1,
+    "DeviceProtection_No internet service": -0.099,
+    "OnlineBackup_No internet service": -0.099,
+    "InternetService_No": -0.097,
+    "TechSupport_No internet service": -0.096,
+    "StreamingMovies_No internet service": -0.095,
+    "MultipleLines_Yes": 0.087,
+    "TotalCharges": 0.077,
+    "PaymentMethod_Mailed check": -0.069,
+    "PaymentMethod_Credit card (automatic)": -0.066,
+    "Partner_Yes": -0.049,
+    "gender_Male": -0.042,
+    "DeviceProtection_Yes": -0.031
+  },
+  "population_effect": {
+    "n_flagged": 2034,
+    "mean_before": 66.0,
+    "mean_after": 60.6,
+    "mean_reduction": 5.5,
+    "share_reduced": 0.837
+  },
+  "counterfactual": {
+    "before_risk_pct": 74.2,
+    "after_risk_pct": 67.9,
+    "risk_reduction_pct": 6.3,
+    "new_risk_level": "Medium",
+    "is_effective": true,
+    "new_charge": 62.65,
+    "revenue": 1074.0,
+    "cost": 322.20000000000005,
+    "nrv": 751.8,
+    "actions": [
+      "Ký cam kết gia hạn hợp đồng 12 tháng (Tặng 01 tháng cước miễn phí).",
+      "Chuyển sang Gói Cước Ưu Đãi Cam Kết 12 Tháng (12-Month Loyalty Saver Bundle): Cước giảm từ $89.5 xuống $62.65/tháng.",
+      "Kích hoạt Chăm sóc Kỹ thuật Ưu tiên VIP Care miễn phí 06 tháng.",
+      "Đăng ký thanh toán tự động liên kết thẻ để nhận hoàn tiền 5% hàng tháng."
+    ]
+  }
+}

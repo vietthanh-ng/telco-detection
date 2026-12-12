@@ -10,7 +10,7 @@
     "FP": 154,
     "TN": 881,
     "FN": 118,
-    "Latency ms/record": 0.0037
+    "Latency ms/record": 0.0033
   },
   "Scikit-Learn": {
     "ROC-AUC": 0.8607,
@@ -23,7 +23,7 @@
     "FP": 143,
     "TN": 892,
     "FN": 124,
-    "Latency ms/record": 0.03
+    "Latency ms/record": 0.0302
   },
   "LightGBM": {
     "ROC-AUC": 0.8547,
@@ -36,6 +36,6 @@
     "FP": 143,
     "TN": 892,
     "FN": 137,
-    "Latency ms/record": 0.1723
+    "Latency ms/record": 0.1842
   }
 }
