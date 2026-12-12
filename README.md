@@ -27,22 +27,47 @@ Hệ thống dự báo sớm nguy cơ khách hàng rời mạng (Customer Churn)
 
 ---
 
-## 3. Khởi chạy nhanh (Tự động cài thư viện nếu thiếu)
+## 3. Hướng dẫn cài đặt và khởi chạy (macOS & Windows)
 
-Chỉ cần máy có **Python 3.9+**. Không cần cài đặt thủ công — lệnh `run.py` sẽ **tự động kiểm tra và cài đúng các thư viện tối thiểu còn thiếu** ngay lần chạy đầu tiên (dùng được trên cả **macOS, Windows, Linux**):
+**Yêu cầu duy nhất:** Máy đã cài **Python 3.9+** (có kết nối mạng ở lần chạy đầu tiên để `run.py` tự động cài các thư viện còn thiếu).
 
+### Bước 1: Tải mã nguồn
+- Bấm nút **Code → Download ZIP** trên GitHub rồi giải nén ra thư mục `telco-detection-main` (hoặc dùng `git clone https://github.com/vietthanh-ng/telco-detection.git`).
+
+### Bước 2: Chạy dự án
+
+#### Trên macOS / Linux (mở **Terminal**)
 ```bash
+cd ~/Downloads/telco-detection-main
+
 # 1. Mở Giao diện Web Streamlit (http://localhost:8501)
 python3 run.py
 
-# 2. Sinh toàn bộ 7 đồ thị thật vào thư mục charts/
-python3 run.py charts
+# 2. Sinh toàn bộ 7 đồ thị thật vào thư mục charts/ và mở xem
+python3 run.py charts && open charts/*.png
 
-# 3. Huấn luyện lại & in bảng đối chứng mô hình
+# 3. Huấn luyện lại & in bảng số liệu đối chứng
 python3 run.py train
 ```
 
-*(Trên Windows, thay `python3` bằng `python` nếu cần. Nếu muốn cài sẵn toàn bộ thư viện một lần: `pip install -r requirements.txt`.)*
+#### Trên Windows (mở **Command Prompt** hoặc **PowerShell**)
+```powershell
+cd %USERPROFILE%\Downloads\telco-detection-main
+
+# 1. Mở Giao diện Web Streamlit (http://localhost:8501)
+python run.py
+
+# 2. Sinh toàn bộ 7 đồ thị thật vào thư mục charts\
+python run.py charts
+
+# 3. Huấn luyện lại & in bảng số liệu đối chứng
+python run.py train
+```
+
+> **Lưu ý:**
+> - Nếu bạn giải nén ở thư mục khác, thay đường dẫn sau lệnh `cd` bằng đường dẫn thư mục dự án trên máy bạn.
+> - Để tắt giao diện Web Streamlit, bấm `Ctrl + C` trong cửa sổ Terminal / Command Prompt.
+> - Nếu muốn cài sẵn toàn bộ thư viện một lần trước khi chạy: `pip install -r requirements.txt`.
 
 ---
 
