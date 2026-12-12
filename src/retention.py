@@ -193,6 +193,9 @@ class PrescriptiveRetentionEngine:
         
         net_retention_value = round((risk_reduction_pct / 100.0) * current_monthly * 12, 2)
         
+        annual_revenue_protected = round(current_monthly * 12, 2)
+        net_retained_value_12m = round(float(modified_data["MonthlyCharges"]) * 12, 2)
+
         action_card = {
             "customer_id": customer_data.get("customerID", "Unknown"),
             "current_churn_risk": current_risk_pct,
@@ -200,6 +203,10 @@ class PrescriptiveRetentionEngine:
             "root_causes": top_root_causes if top_root_causes else ["Chi phí cước biến động", "Chưa có cam kết dài hạn"],
             "recommended_package": target_package,
             "prescribed_actions": recommended_actions,
+            "prescriptive_action": {
+                "recommended_package": target_package,
+                "actions": recommended_actions,
+            },
             "counterfactual_simulation": {
                 "before_risk_pct": current_risk_pct,
                 "after_risk_pct": simulated_risk_pct,
@@ -210,6 +217,10 @@ class PrescriptiveRetentionEngine:
             "financial_impact": {
                 "net_retention_value_12m": net_retention_value,
                 "monthly_charge_saved": round(current_monthly - float(modified_data["MonthlyCharges"]), 2),
+            },
+            "business_impact": {
+                "annual_revenue_protected": f"${annual_revenue_protected:,.2f}",
+                "net_retained_value": f"+${net_retained_value_12m:,.2f}",
             },
             "retention_status": "Intervention Recommended" if current_risk_pct >= 40.0 else "Stable - Monitor Only"
         }

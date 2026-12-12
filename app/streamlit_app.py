@@ -814,13 +814,18 @@ if "Chẩn Đoán & Giữ Chân" in nav_mode:
 
         render_html("</div>")
 
+    pkg_name = action_card.get("recommended_package") or action_card.get("prescriptive_action", {}).get(
+        "recommended_package", "Gói Cước Ưu Đãi Cam Kết 12 Tháng"
+    )
+    sim_annual_rev = round(c_monthly * 12, 2)
+    sim_nrv = round(sim_new_monthly * 12, 2)
+
     with col_act2:
-        biz_res = action_card["business_impact"]
         render_html(f"""
         <div class="text-card">
             <div class="card-title">Hiệu Quả Can Thiệp Dự Báo</div>
             <div style="font-size: 0.88rem; color: #111827; margin-bottom: 12px;">
-                Gói cước đề xuất: <b style="color: #2563EB;">{action_card["prescriptive_action"]["recommended_package"]}</b>
+                Gói cước đề xuất: <b style="color: #2563EB;">{pkg_name}</b>
             </div>
             
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px;">
@@ -836,8 +841,8 @@ if "Chẩn Đoán & Giữ Chân" in nav_mode:
             
             <div style="font-size: 0.84rem; color: #4B5563; line-height: 1.6;">
                 Mức giảm rủi ro đạt được: <b style="color: #059669;">Giảm {sim_delta}%</b><br>
-                Doanh thu bảo toàn 12 tháng: <b style="color: #111827;">{biz_res["annual_revenue_protected"]}</b><br>
-                Giá trị kinh tế ròng thu về: <b style="color: #2563EB;">{biz_res["net_retained_value"]}</b>
+                Doanh thu bảo toàn 12 tháng: <b style="color: #111827;">${sim_annual_rev:,.2f}</b><br>
+                Giá trị kinh tế ròng thu về: <b style="color: #2563EB;">+${sim_nrv:,.2f}</b>
             </div>
         </div>
         """)
@@ -845,7 +850,6 @@ if "Chẩn Đoán & Giữ Chân" in nav_mode:
     st.markdown("<div style='height: 10px;'></div>", unsafe_allow_html=True)
 
     # Kịch bản CSKH động định tuyến tự động theo Tầng rủi ro + Nguyên nhân gốc XAI (8 kịch bản chuẩn hóa)
-    pkg_name = action_card["prescriptive_action"]["recommended_package"]
     contract_display = sim_contract_opt if "Giữ nguyên" not in sim_contract_opt else "cam kết 12 tháng"
     is_senior = int(active_record.get("SeniorCitizen", 0)) == 1
     is_paper_bill = str(active_record.get("PaperlessBilling", "Yes")) == "No"
