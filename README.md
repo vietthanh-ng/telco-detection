@@ -78,7 +78,7 @@ python run.py train
 ├── src/                                 # Tiền xử lý, mô hình, giải thích XAI & đề xuất giữ chân
 ├── app/                                 # Giao diện web cho nhân viên CSKH (Streamlit)
 ├── charts/                              # 7 đồ thị sinh từ dữ liệu và mô hình thật
-├── docs/                                # Báo cáo khoa học PDF (Việt/Anh) & số liệu đối chứng
+├── docs/                                # Báo cáo khoa học PDF (IEEE tiếng Anh) & số liệu đối chứng
 ├── notebooks/                           # Notebook phân tích dữ liệu (EDA)
 ├── run.py                               # File khởi chạy thống nhất (tự cài thư viện nếu thiếu)
 ├── generate_charts.py                   # Script vẽ toàn bộ đồ thị
@@ -90,6 +90,5 @@ python run.py train
 
 ## 5. Tài liệu & Báo cáo
 
-- **Báo cáo khoa học (Tiếng Việt):** [docs/IEEE_Paper_VI.pdf](docs/IEEE_Paper_VI.pdf)
-- **Báo cáo khoa học (Tiếng Anh):** [docs/IEEE_Paper_EN.pdf](docs/IEEE_Paper_EN.pdf)
+- **Báo cáo khoa học (IEEE - Tiếng Anh):** [docs/IEEE_Paper_EN.pdf](docs/IEEE_Paper_EN.pdf)
 - **Slide thuyết trình:** [Telco_Churn_Presentation_HUST.pptx](Telco_Churn_Presentation_HUST.pptx)
