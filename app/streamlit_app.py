@@ -22,18 +22,7 @@ project_root = os.path.dirname(current_dir)
 if project_root not in sys.path:
     sys.path.insert(0, project_root)
 
-scratch_site = "/Users/thanh/.gemini/antigravity/brain/909e4b84-5bee-4965-8177-a1db418ad5a2/scratch/site-packages"
-if os.path.exists(scratch_site) and scratch_site not in sys.path:
-    sys.path.insert(0, scratch_site)
-
-try:
-    import pandas as pd
-except ImportError:
-    sys.path.append(
-        "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages"
-    )
-    import pandas as pd
-
+import pandas as pd
 import streamlit as st
 import altair as alt
 
@@ -398,7 +387,7 @@ st.markdown("""
 def load_system():
     data_path = os.path.join(project_root, "data", "WA_Fn-UseC_-Telco-Customer-Churn.csv")
     if not os.path.exists(data_path):
-        data_path = "/Users/thanh/.gemini/antigravity/brain/909e4b84-5bee-4965-8177-a1db418ad5a2/scratch/data.csv"
+        raise FileNotFoundError(f"Dataset not found at {data_path}")
     raw_df = pd.read_csv(data_path)
 
     preprocessor = TelcoDataPreprocessor()
