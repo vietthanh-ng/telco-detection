@@ -6,7 +6,6 @@ Usage:
     python run.py app       # Launch Streamlit Web Dashboard
     python run.py charts    # Generate all 7 charts into ./charts
     python run.py train     # Train & benchmark models (updates docs/benchmark_summary.json)
-    python run.py api       # Launch FastAPI REST server (http://localhost:8000/docs)
 
 Missing Python dependencies for the selected command are installed automatically.
 """
@@ -22,7 +21,6 @@ DEPS = {
     "app": [("numpy", "numpy"), ("pandas", "pandas"), ("altair", "altair"), ("streamlit", "streamlit")],
     "charts": [("numpy", "numpy"), ("pandas", "pandas"), ("sklearn", "scikit-learn"), ("matplotlib", "matplotlib")],
     "train": [("numpy", "numpy"), ("pandas", "pandas"), ("sklearn", "scikit-learn")],
-    "api": [("numpy", "numpy"), ("pandas", "pandas"), ("fastapi", "fastapi"), ("uvicorn", "uvicorn"), ("pydantic", "pydantic")],
 }
 
 
@@ -43,7 +41,7 @@ def main() -> None:
     cmd = args[0].lower() if args else "app"
     extra = args[1:]
     if cmd not in DEPS:
-        print(f"Unknown command: '{cmd}'. Valid commands: app, charts, train, api")
+        print(f"Unknown command: '{cmd}'. Valid commands: app, charts, train")
         print("Run `python run.py --help` for usage.")
         sys.exit(1)
 
@@ -62,13 +60,6 @@ def main() -> None:
         subprocess.check_call([sys.executable, os.path.join(ROOT, "generate_charts.py"), *extra])
     elif cmd == "train":
         subprocess.check_call([sys.executable, os.path.join(ROOT, "src", "train.py"), *extra])
-    elif cmd == "api":
-        print("Starting FastAPI Server at http://localhost:8000/docs ...")
-        subprocess.check_call([
-            sys.executable, "-m", "uvicorn", "api.main:app",
-            "--reload", "--port", "8000",
-            *extra,
-        ])
 
 
 if __name__ == "__main__":

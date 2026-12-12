@@ -11,9 +11,7 @@ Hệ thống dự báo sớm nguy cơ khách hàng rời mạng (Customer Churn)
 1. **Dự báo rủi ro rời mạng:** Đánh giá xác suất rời mạng cho từng thuê bao và phân tầng mức độ rủi ro (`An toàn`, `Cảnh báo`, `Nguy cơ cao`) bằng mô hình Logistic Regression có trọng số lớp & điều chuẩn $L_2$, tối ưu cho dữ liệu mất cân bằng (26.5% rời mạng).
 2. **Giải thích nguyên nhân (XAI):** Chỉ rõ các yếu tố chính làm tăng hoặc giảm nguy cơ rời mạng của từng khách hàng.
 3. **Đề xuất giữ chân & Mô phỏng phản thực tế:** Gợi ý gói cước/ưu đãi phù hợp, mô phỏng mức giảm rủi ro sau can thiệp, tính toán Giá trị Giữ chân Thuần (NRV) và sinh kịch bản gọi điện cho nhân viên CSKH.
-4. **Giao diện web & API:**
-   - **Giao diện Streamlit:** Tra cứu, lọc toàn bộ 7,043 thuê bao theo mức rủi ro, hợp đồng, dịch vụ Internet, mã khách hàng hoặc nhập hồ sơ mới để phân tích tức thì.
-   - **API FastAPI:** Cung cấp endpoint `POST /predict-and-retain` sẵn sàng tích hợp vào hệ thống quản lý khách hàng (CRM).
+4. **Giao diện web tương tác (Streamlit):** Tra cứu, lọc toàn bộ 7,043 thuê bao theo mức rủi ro, hợp đồng, dịch vụ Internet, mã khách hàng hoặc nhập hồ sơ mới để phân tích tức thì.
 
 ---
 
@@ -42,9 +40,6 @@ python3 run.py charts
 
 # 3. Huấn luyện lại & in bảng đối chứng mô hình
 python3 run.py train
-
-# 4. Chạy Backend REST API FastAPI (http://localhost:8000/docs)
-python3 run.py api
 ```
 
 *(Trên Windows, thay `python3` bằng `python` nếu cần. Nếu muốn cài sẵn toàn bộ thư viện một lần: `pip install -r requirements.txt`.)*
@@ -56,7 +51,6 @@ python3 run.py api
 ```text
 ├── data/                                # Tập dữ liệu gốc 7,043 thuê bao
 ├── src/                                 # Tiền xử lý, mô hình, giải thích XAI & đề xuất giữ chân
-├── api/                                 # Dịch vụ REST API (FastAPI)
 ├── app/                                 # Giao diện web cho nhân viên CSKH (Streamlit)
 ├── charts/                              # 7 đồ thị sinh từ dữ liệu và mô hình thật
 ├── docs/                                # Báo cáo khoa học PDF (Việt/Anh) & số liệu đối chứng
