@@ -1,94 +1,85 @@
-# Hệ Thống Dự Báo Rời Mạng & Hỗ Trợ Giữ Chân Khách Hàng Viễn Thông
+# Telco Customer Churn Intelligence & Retention Copilot
 
-Hệ thống dự báo sớm nguy cơ khách hàng rời mạng (Customer Churn), giải thích nguyên nhân gốc rễ (Explainable AI) và đề xuất phương án giữ chân kèm mô phỏng hiệu quả tài chính trên dữ liệu **7,043 thuê bao viễn thông**.
+An end-to-end machine learning system for predicting telecommunications customer churn, attributing individual risk drivers (Explainable AI), and simulating actionable retention strategies on the **IBM Telco Customer Churn** dataset (**7,043 subscribers**).
 
-**Tác giả:** Nguyễn Việt Thành (202517062), Hoàng Trung Kiên (202517020)
-
----
-
-## 1. Tính năng chính
-
-1. **Dự báo rủi ro rời mạng:** Đánh giá xác suất rời mạng cho từng thuê bao và phân tầng mức độ rủi ro (`An toàn`, `Cảnh báo`, `Nguy cơ cao`) bằng mô hình Logistic Regression có trọng số lớp & điều chuẩn $L_2$, tối ưu cho dữ liệu mất cân bằng (26.5% rời mạng).
-2. **Giải thích nguyên nhân (XAI):** Chỉ rõ các yếu tố chính làm tăng hoặc giảm nguy cơ rời mạng của từng khách hàng.
-3. **Đề xuất giữ chân & Mô phỏng phản thực tế:** Gợi ý gói cước/ưu đãi phù hợp, mô phỏng mức giảm rủi ro sau can thiệp, tính toán Giá trị Giữ chân Thuần (NRV) và sinh kịch bản gọi điện cho nhân viên CSKH.
-4. **Giao diện web tương tác (Streamlit):** Tra cứu, lọc toàn bộ 7,043 thuê bao theo mức rủi ro, hợp đồng, dịch vụ Internet, mã khách hàng hoặc nhập hồ sơ mới để phân tích tức thì.
+**Authors:** Nguyen Viet Thanh, Hoang Trung Kien
 
 ---
 
-## 2. Kết quả thực nghiệm
+## 1. Key Capabilities
 
-Đánh giá trên tập kiểm thử độc lập (**1,409 thuê bao**, chia phân tầng 70% Train / 10% Validation / 20% Test):
+- **Imbalance-Aware Churn Prediction:** Custom NumPy implementation of $L_2$-regularized, class-weighted Logistic Regression with numerically stable piecewise Sigmoid activation and validation-tuned decision thresholds.
+- **Model Benchmarking:** Reproducible side-by-side comparison against Scikit-Learn (`LogisticRegression`, L-BFGS) and LightGBM on an identical stratified 70/10/20 split (`random_state=42`).
+- **Explainable AI (XAI):** Transparent per-subscriber feature attribution highlighting top risk catalysts and retention anchors.
+- **Interactive What-If Retention Simulator (Streamlit):** Search and filter all 7,043 subscribers, diagnose new customer profiles in real time, simulate contract/discount/support interventions, and review tailored retention scripts.
 
-| Mô hình | ROC-AUC | PR-AUC | F1-Macro | Độ nhạy (Recall) | Độ chính xác (Precision) | Độ trễ / mẫu |
+---
+
+## 2. Benchmark Results
+
+Evaluated on the held-out test set (**1,409 subscribers**, 26.54% churn prevalence), with each model calibrated at its validation-optimal F1-macro threshold:
+
+| Model | Threshold ($\tau^*$) | ROC-AUC | PR-AUC | F1-Macro | Recall | Precision |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Weighted $L_2$ Logistic (Mô hình chính)** | 0.8579 | 0.6980 | 0.7597 | **68.45%** | 62.44% | **0.0037 ms** |
-| **Scikit-Learn Logistic (L-BFGS)** | **0.8607** | **0.7015** | **0.7609** | 66.84% | **63.61%** | 0.0302 ms |
-| **LightGBM** | 0.8547 | 0.6865 | 0.7465 | 63.37% | 62.37% | 0.1828 ms |
+| **NumPy Scratch ($L_2$ Weighted LR)** | 0.64 | 0.8579 | 0.6980 | 0.7597 | 68.45% | 62.44% |
+| **Scikit-Learn Logistic (L-BFGS)** | 0.67 | **0.8607** | **0.7015** | **0.7609** | 66.84% | **63.61%** |
+| **LightGBM Classifier** | 0.64 | 0.8547 | 0.6865 | 0.7465 | 63.37% | 62.37% |
 
 ---
 
-## 3. Hướng dẫn cài đặt và khởi chạy (macOS & Windows)
+## 3. Quick Start (macOS, Linux & Windows)
 
-**Yêu cầu duy nhất:** Máy đã cài **Python 3.9+** (có kết nối mạng ở lần chạy đầu tiên để `run.py` tự động cài các thư viện còn thiếu).
+**Prerequisite:** **Python 3.9+** installed (with internet access on the first run so `run.py` can automatically install any missing packages).
 
-### Bước 1: Tải mã nguồn
-- Bấm nút **Code → Download ZIP** trên GitHub rồi giải nén ra thư mục `telco-detection-main` (hoặc dùng `git clone https://github.com/vietthanh-ng/telco-detection.git`).
-
-### Bước 2: Chạy dự án
-
-#### Trên macOS / Linux (mở **Terminal**)
+### Step 1: Download the Repository
+Click **Code → Download ZIP** and extract it, or clone via Git:
 ```bash
-cd ~/Downloads/telco-detection-main
+git clone https://github.com/vietthanh-ng/telco-detection.git
+cd telco-detection
+```
 
-# 1. Mở Giao diện Web Streamlit (http://localhost:8501)
+### Step 2: Run with a Single Command
+
+#### macOS / Linux (Terminal)
+```bash
+# 1. Launch the interactive Streamlit Dashboard (http://localhost:8501)
 python3 run.py
 
-# 2. Sinh toàn bộ 7 đồ thị thật vào thư mục charts/ và mở xem
-python3 run.py charts && open charts/*.png
+# 2. Generate all 7 benchmark & analysis charts into charts/
+python3 run.py charts
 
-# 3. Huấn luyện lại & in bảng số liệu đối chứng
+# 3. Retrain models and print benchmark metrics
 python3 run.py train
 ```
 
-#### Trên Windows (mở **Command Prompt** hoặc **PowerShell**)
+#### Windows (Command Prompt / PowerShell)
 ```powershell
-cd %USERPROFILE%\Downloads\telco-detection-main
-
-# 1. Mở Giao diện Web Streamlit (http://localhost:8501)
+# 1. Launch the interactive Streamlit Dashboard (http://localhost:8501)
 python run.py
 
-# 2. Sinh toàn bộ 7 đồ thị thật vào thư mục charts\
+# 2. Generate all 7 benchmark & analysis charts into charts\
 python run.py charts
 
-# 3. Huấn luyện lại & in bảng số liệu đối chứng
+# 3. Retrain models and print benchmark metrics
 python run.py train
 ```
 
-> **Lưu ý:**
-> - Nếu bạn giải nén ở thư mục khác, thay đường dẫn sau lệnh `cd` bằng đường dẫn thư mục dự án trên máy bạn.
-> - Để tắt giao diện Web Streamlit, bấm `Ctrl + C` trong cửa sổ Terminal / Command Prompt.
-> - Nếu muốn cài sẵn toàn bộ thư viện một lần trước khi chạy: `pip install -r requirements.txt`.
+> **Notes:**
+> - Press `Ctrl + C` in the terminal to stop the Streamlit server.
+> - To pre-install all dependencies at once: `pip install -r requirements.txt`.
 
 ---
 
-## 4. Cấu trúc thư mục
+## 4. Repository Structure
 
 ```text
-├── data/                                # Tập dữ liệu gốc 7,043 thuê bao
-├── src/                                 # Tiền xử lý, mô hình, giải thích XAI & đề xuất giữ chân
-├── app/                                 # Giao diện web cho nhân viên CSKH (Streamlit)
-├── charts/                              # 7 đồ thị sinh từ dữ liệu và mô hình thật
-├── docs/                                # Báo cáo khoa học PDF (IEEE tiếng Anh) & số liệu đối chứng
-├── notebooks/                           # Notebook phân tích dữ liệu (EDA)
-├── run.py                               # File khởi chạy thống nhất (tự cài thư viện nếu thiếu)
-├── generate_charts.py                   # Script vẽ toàn bộ đồ thị
-├── requirements.txt                     # Danh sách thư viện gọn nhẹ
-└── Telco_Churn_Presentation_HUST.pptx   # Slide thuyết trình dự án
+├── app/                     # Interactive Streamlit dashboard
+├── charts/                  # Generated evaluation & analysis figures
+├── data/                    # IBM Telco Customer Churn dataset (7,043 rows)
+├── docs/                    # Benchmark summary JSON (used by the dashboard)
+├── notebooks/               # Exploratory data analysis (EDA) notebook
+├── src/                     # Preprocessing, NumPy LR model, training & XAI/retention modules
+├── generate_charts.py       # Script to regenerate all charts from real model runs
+├── run.py                   # Unified cross-platform launcher (auto-installs missing packages)
+└── requirements.txt         # Minimal Python dependency list
 ```
-
----
-
-## 5. Tài liệu & Báo cáo
-
-- **Báo cáo khoa học (IEEE - Tiếng Anh):** [docs/IEEE_Paper_EN.pdf](docs/IEEE_Paper_EN.pdf)
-- **Slide thuyết trình:** [Telco_Churn_Presentation_HUST.pptx](Telco_Churn_Presentation_HUST.pptx)

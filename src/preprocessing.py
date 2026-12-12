@@ -89,7 +89,7 @@ class TelcoDataPreprocessor:
                 scaled_numerics[:, idx] = (cleaned[col].values - mean_val) / std_val
 
         cat_df = cleaned[[col for col in self.categorical_features if col in cleaned.columns]]
-        dummies = pd.get_dummies(cat_df, drop_first=True, dtype=float)
+        dummies = pd.get_dummies(cat_df, drop_first=False, dtype=float)
 
         if self.categorical_dummies_template is not None:
             full_dummies = pd.concat([self.categorical_dummies_template, dummies], axis=0).fillna(0.0)
