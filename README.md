@@ -76,10 +76,16 @@ python run.py train
 ├── app/                     # Interactive Streamlit dashboard
 ├── charts/                  # Generated evaluation & analysis figures
 ├── data/                    # IBM Telco Customer Churn dataset (7,043 rows)
-├── docs/                    # Benchmark summary JSON (used by the dashboard)
+├── docs/                    # Technical paper (paper.pdf) and benchmark summary JSON
 ├── notebooks/               # Exploratory data analysis (EDA) notebook
 ├── src/                     # Preprocessing, NumPy LR model, training & XAI/retention modules
 ├── generate_charts.py       # Script to regenerate all charts from real model runs
 ├── run.py                   # Unified cross-platform launcher (auto-installs missing packages)
 └── requirements.txt         # Minimal Python dependency list
 ```
+
+---
+
+## 5. Technical Paper
+
+- **Full Paper (PDF):** [docs/paper.pdf](docs/paper.pdf)
