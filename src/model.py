@@ -161,6 +161,17 @@ class LogisticRegressionFromScratch:
         prob_neg = 1.0 - prob_pos
         return np.vstack([prob_neg, prob_pos]).T
 
+    def predict_calibrated_proba(self, X: np.ndarray) -> np.ndarray:
+        """Prior-odds recalibrated probability removing class_weight bias."""
+        if self.weights is None:
+            raise ValueError("Model is not fitted yet.")
+        w0 = float(self.computed_class_weights.get(0, 1.0))
+        w1 = float(self.computed_class_weights.get(1, 1.0))
+        log_odds_shift = float(np.log(w1 / w0)) if (w0 > 0.0 and w1 > 0.0) else 0.0
+        calibrated_logit = np.dot(X, self.weights) + self.bias - log_odds_shift
+        prob_pos = self._sigmoid(calibrated_logit)
+        return np.vstack([1.0 - prob_pos, prob_pos]).T
+
     def predict(self, X: np.ndarray, threshold: float = 0.5) -> np.ndarray:
         prob = self.predict_proba(X)[:, 1]
         return (prob >= threshold).astype(int)

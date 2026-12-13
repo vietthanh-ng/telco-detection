@@ -144,7 +144,9 @@ class PrescriptiveRetentionEngine:
         df_current = pd.DataFrame([customer_data])
         X_current, _ = self.preprocessor.transform(df_current)
         
-        if hasattr(self.model, "predict_proba"):
+        if hasattr(self.model, "predict_calibrated_proba"):
+            current_prob = float(self.model.predict_calibrated_proba(X_current)[0, 1])
+        elif hasattr(self.model, "predict_proba"):
             current_prob = float(self.model.predict_proba(X_current)[0, 1])
         else:
             current_prob = 0.5
@@ -182,7 +184,9 @@ class PrescriptiveRetentionEngine:
         df_sim = pd.DataFrame([modified_data])
         X_sim, _ = self.preprocessor.transform(df_sim)
         
-        if hasattr(self.model, "predict_proba"):
+        if hasattr(self.model, "predict_calibrated_proba"):
+            simulated_prob = float(self.model.predict_calibrated_proba(X_sim)[0, 1])
+        elif hasattr(self.model, "predict_proba"):
             simulated_prob = float(self.model.predict_proba(X_sim)[0, 1])
         else:
             simulated_prob = current_prob * 0.6

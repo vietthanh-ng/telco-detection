@@ -60,17 +60,18 @@ def run_benchmark(save_artifacts=False):
         raise FileNotFoundError(f"Dataset not found at {data_path}")
     df_raw = pd.read_csv(data_path)
 
+    # Split row indices BEFORE fitting the preprocessor to prevent any data leakage
+    y_all = df_raw["Churn"].astype(str).str.strip().str.lower().map({"yes": 1, "1": 1, "no": 0, "0": 0}).values.astype(int)
+    idx = np.arange(len(y_all))
+    idx_tv, idx_test, y_tv, _ = stratified_train_test_split(idx, y_all, test_size=0.2, random_state=SEED)
+    idx_train, idx_val, _, _ = stratified_train_test_split(idx_tv, y_tv, test_size=0.125, random_state=SEED)
+
     preprocessor = TelcoDataPreprocessor()
-    X, y = preprocessor.fit_transform(df_raw, target_col="Churn")
+    X_train, y_train = preprocessor.fit_transform(df_raw.iloc[idx_train], target_col="Churn")
+    X_val, y_val = preprocessor.transform(df_raw.iloc[idx_val], target_col="Churn")
+    X_test, y_test = preprocessor.transform(df_raw.iloc[idx_test], target_col="Churn")
     if save_artifacts:
         preprocessor.save_state(os.path.join(current_dir, "preprocessor_state.json"))
-
-    # Split row indices (not features) so raw test records can be recovered later;
-    # the split depends only on y and the seed, so this is identical to splitting X directly.
-    idx = np.arange(len(y))
-    idx_tv, idx_test, y_tv, y_test = stratified_train_test_split(idx, y, test_size=0.2, random_state=SEED)
-    idx_train, idx_val, y_train, y_val = stratified_train_test_split(idx_tv, y_tv, test_size=0.125, random_state=SEED)
-    X_train, X_val, X_test = X[idx_train], X[idx_val], X[idx_test]
 
     scratch = LogisticRegressionFromScratch(
         learning_rate=LEARNING_RATE, num_iterations=NUM_ITERATIONS, lambda_reg=LAMBDA_REG,
@@ -114,7 +115,7 @@ def run_benchmark(save_artifacts=False):
         }
         probs[name] = p_test
 
-    sizes = {"train": len(y_train), "val": len(y_val), "test": len(y_test), "features": int(X.shape[1])}
+    sizes = {"train": len(y_train), "val": len(y_val), "test": len(y_test), "features": int(X_train.shape[1])}
     training = {
         "epochs_run": len(scratch.train_loss_history),
         "best_epoch": int(scratch.best_iteration_),

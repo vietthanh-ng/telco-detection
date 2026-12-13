@@ -11,36 +11,36 @@
       "FP": 156,
       "TN": 879,
       "FN": 117,
-      "Latency ms/record (single)": 0.0034,
+      "Latency ms/record (single)": 0.0033,
       "Latency ms/record (batch)": 1e-05
     },
     "Scikit-Learn": {
-      "ROC-AUC": 0.8607,
-      "PR-AUC": 0.7015,
-      "F1-Macro": 0.7609,
+      "ROC-AUC": 0.8608,
+      "PR-AUC": 0.7014,
+      "F1-Macro": 0.7602,
       "Recall": 0.6684,
-      "Precision": 0.6361,
+      "Precision": 0.6345,
       "Optimal Threshold": 0.67,
       "TP": 250,
-      "FP": 143,
-      "TN": 892,
+      "FP": 144,
+      "TN": 891,
       "FN": 124,
-      "Latency ms/record (single)": 0.0299,
-      "Latency ms/record (batch)": 3e-05
+      "Latency ms/record (single)": 0.0288,
+      "Latency ms/record (batch)": 4e-05
     },
     "LightGBM": {
-      "ROC-AUC": 0.8547,
-      "PR-AUC": 0.6865,
-      "F1-Macro": 0.7465,
-      "Recall": 0.6337,
-      "Precision": 0.6237,
-      "Optimal Threshold": 0.64,
-      "TP": 237,
-      "FP": 143,
-      "TN": 892,
-      "FN": 137,
-      "Latency ms/record (single)": 0.1841,
-      "Latency ms/record (batch)": 0.00081
+      "ROC-AUC": 0.8548,
+      "PR-AUC": 0.6818,
+      "F1-Macro": 0.762,
+      "Recall": 0.6765,
+      "Precision": 0.6341,
+      "Optimal Threshold": 0.63,
+      "TP": 253,
+      "FP": 146,
+      "TN": 889,
+      "FN": 121,
+      "Latency ms/record (single)": 0.1842,
+      "Latency ms/record (batch)": 0.00082
     }
   },
   "sizes": {
@@ -50,25 +50,25 @@
     "features": 30
   },
   "training": {
-    "epochs_run": 2753,
-    "best_epoch": 2713,
+    "epochs_run": 2768,
+    "best_epoch": 2728,
     "stopped_early": true
   },
   "raw_weights": {
-    "tenure": -0.947,
+    "tenure": -0.946,
     "Contract_Two year": -0.897,
     "InternetService_Fiber optic": 0.471,
     "OnlineSecurity_Yes": -0.467,
     "Contract_One year": -0.466,
     "PaymentMethod_Electronic check": 0.365,
     "TechSupport_Yes": -0.346,
-    "MonthlyCharges": 0.308,
+    "MonthlyCharges": 0.307,
     "PaperlessBilling_Yes": 0.273,
     "SeniorCitizen_1": 0.272,
-    "PhoneService_Yes": -0.221,
+    "PhoneService_Yes": -0.22,
     "Dependents_Yes": -0.179,
-    "TotalCharges": 0.166,
-    "MultipleLines_No phone service": 0.149,
+    "TotalCharges": 0.168,
+    "MultipleLines_No phone service": 0.15,
     "StreamingTV_Yes": 0.13,
     "OnlineBackup_Yes": -0.105,
     "StreamingTV_No internet service": -0.1,
@@ -87,14 +87,14 @@
     "DeviceProtection_Yes": -0.024
   },
   "standardized_impact": {
-    "tenure": -0.944,
+    "tenure": -0.946,
     "Contract_Two year": -0.382,
     "MonthlyCharges": 0.307,
     "InternetService_Fiber optic": 0.234,
     "OnlineSecurity_Yes": -0.212,
     "Contract_One year": -0.19,
     "PaymentMethod_Electronic check": 0.173,
-    "TotalCharges": 0.166,
+    "TotalCharges": 0.168,
     "TechSupport_Yes": -0.158,
     "PaperlessBilling_Yes": 0.134,
     "SeniorCitizen_1": 0.099,
@@ -120,25 +120,85 @@
   },
   "population_effect_test": {
     "n_test_flagged": 413,
-    "mean_before_pct": 78.5,
-    "mean_after_pct": 51.7,
-    "mean_reduction_pts": 26.9,
-    "mean_ev_no_action": 197.1,
-    "mean_ev_with_action": 328.51,
-    "mean_expected_nrv": 131.41,
-    "total_expected_nrv": 54270.79,
-    "share_positive_nrv": 0.998
+    "n_tp": 257,
+    "n_fp": 156,
+    "mean_before_cal_pct": 58.0,
+    "mean_after_cal_pct": 28.7,
+    "mean_reduction_pts": 29.4,
+    "mean_ev_no_action": 387.18,
+    "mean_ev_with_action": 485.02,
+    "mean_expected_nrv": 97.84,
+    "total_expected_nrv": 40409.72,
+    "share_positive_nrv": 0.913,
+    "fp_mean_discount_12m": 250.85,
+    "fp_total_cannibalization_12m": 39132.48,
+    "sensitivity": [
+      {
+        "acceptance_rate": 1.0,
+        "c_ops": 0.0,
+        "mean_nrv": 97.84,
+        "total_nrv": 40409.72
+      },
+      {
+        "acceptance_rate": 1.0,
+        "c_ops": 20.0,
+        "mean_nrv": 77.84,
+        "total_nrv": 32149.72
+      },
+      {
+        "acceptance_rate": 1.0,
+        "c_ops": 50.0,
+        "mean_nrv": 47.84,
+        "total_nrv": 19759.72
+      },
+      {
+        "acceptance_rate": 0.5,
+        "c_ops": 0.0,
+        "mean_nrv": 48.92,
+        "total_nrv": 20204.86
+      },
+      {
+        "acceptance_rate": 0.5,
+        "c_ops": 20.0,
+        "mean_nrv": 38.92,
+        "total_nrv": 16074.86
+      },
+      {
+        "acceptance_rate": 0.5,
+        "c_ops": 50.0,
+        "mean_nrv": 23.92,
+        "total_nrv": 9879.86
+      },
+      {
+        "acceptance_rate": 0.3,
+        "c_ops": 0.0,
+        "mean_nrv": 29.35,
+        "total_nrv": 12122.92
+      },
+      {
+        "acceptance_rate": 0.3,
+        "c_ops": 20.0,
+        "mean_nrv": 23.35,
+        "total_nrv": 9644.92
+      },
+      {
+        "acceptance_rate": 0.3,
+        "c_ops": 50.0,
+        "mean_nrv": 14.35,
+        "total_nrv": 5927.92
+      }
+    ]
   },
   "counterfactual": {
-    "before_risk_pct": 86.5,
-    "after_risk_pct": 58.2,
-    "risk_reduction_pct": 28.3,
-    "new_risk_level": "Medium",
+    "before_risk_pct": 69.8,
+    "after_risk_pct": 33.5,
+    "risk_reduction_pct": 36.3,
+    "new_risk_level": "Low",
     "is_effective": true,
     "new_charge": 62.65,
-    "ev_no_action": 145.26,
-    "ev_with_action": 314.07,
-    "expected_nrv": 168.8,
+    "ev_no_action": 324.64,
+    "ev_with_action": 500.01,
+    "expected_nrv": 175.37,
     "actions": [
       "Ký cam kết gia hạn hợp đồng 12 tháng (Tặng 01 tháng cước miễn phí).",
       "Chuyển sang Gói Cước Ưu Đãi Cam Kết 12 Tháng (12-Month Loyalty Saver Bundle): Cước giảm từ $89.5 xuống $62.65/tháng.",

@@ -14,17 +14,31 @@
     "Latency ms/record (batch)": 1e-05
   },
   "Scikit-Learn": {
-    "ROC-AUC": 0.8607,
-    "PR-AUC": 0.7015,
-    "F1-Macro": 0.7609,
+    "ROC-AUC": 0.8608,
+    "PR-AUC": 0.7014,
+    "F1-Macro": 0.7602,
     "Recall": 0.6684,
-    "Precision": 0.6361,
+    "Precision": 0.6345,
     "Optimal Threshold": 0.67,
     "TP": 250,
-    "FP": 143,
-    "TN": 892,
+    "FP": 144,
+    "TN": 891,
     "FN": 124,
-    "Latency ms/record (single)": 0.0289,
+    "Latency ms/record (single)": 0.0281,
     "Latency ms/record (batch)": 4e-05
+  },
+  "LightGBM": {
+    "ROC-AUC": 0.8548,
+    "PR-AUC": 0.6818,
+    "F1-Macro": 0.762,
+    "Recall": 0.6765,
+    "Precision": 0.6341,
+    "Optimal Threshold": 0.63,
+    "TP": 253,
+    "FP": 146,
+    "TN": 889,
+    "FN": 121,
+    "Latency ms/record (single)": 0.1843,
+    "Latency ms/record (batch)": 0.0008
   }
 }

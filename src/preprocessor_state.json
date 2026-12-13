@@ -23,16 +23,16 @@
     "PaymentMethod"
   ],
   "scaler_means": {
-    "tenure": 32.37114865824223,
-    "MonthlyCharges": 64.76169246059918,
-    "TotalCharges": 2279.7343035638223
+    "tenure": 32.29533468559838,
+    "MonthlyCharges": 64.9712068965517,
+    "TotalCharges": 2279.063093306288
   },
   "scaler_stds": {
-    "tenure": 24.55773742286344,
-    "MonthlyCharges": 30.087910854936975,
-    "TotalCharges": 2266.6335386271107
+    "tenure": 24.494938802054257,
+    "MonthlyCharges": 30.038873564333084,
+    "TotalCharges": 2259.617660712071
   },
-  "total_charges_median": 1394.55,
+  "total_charges_median": 1401.0,
   "one_hot_columns_": [
     "gender_Male",
     "SeniorCitizen_1",

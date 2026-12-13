@@ -817,9 +817,11 @@ if "Chẩn Đoán & Giữ Chân" in nav_mode:
     pkg_name = action_card.get("recommended_package") or action_card.get("prescriptive_action", {}).get(
         "recommended_package", "Gói Cước Ưu Đãi Cam Kết 12 Tháng"
     )
-    # Expected 12-month revenue = retention probability x revenue
-    ev_no_action = (1 - active_prob) * c_monthly * 12
-    ev_with_action = (1 - sim_prob) * sim_new_monthly * 12
+    # Expected 12-month revenue using prior-odds calibrated survival probabilities
+    cal_pre = float(model.predict_calibrated_proba(X_active)[0, 1]) if hasattr(model, "predict_calibrated_proba") else active_prob
+    cal_post = float(model.predict_calibrated_proba(X_sim)[0, 1]) if hasattr(model, "predict_calibrated_proba") else sim_prob
+    ev_no_action = (1 - cal_pre) * c_monthly * 12
+    ev_with_action = (1 - cal_post) * sim_new_monthly * 12
     sim_nrv = ev_with_action - ev_no_action
     nrv_color = "#059669" if sim_nrv >= 0 else "#DC2626"
     nrv_sign = "+" if sim_nrv >= 0 else "-"

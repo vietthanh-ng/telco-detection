@@ -225,7 +225,8 @@ def main():
     p_test = probs["NumPy Scratch"]
     flagged_local = np.where(p_test >= res["NumPy Scratch"]["Optimal Threshold"])[0]
     flagged_rows = bench["raw_df"].iloc[bench["test_idx"][flagged_local]].to_dict("records")
-    before, after, ev0_list, ev1_list, nrv_list = [], [], [], [], []
+    flagged_y = y_te[flagged_local]
+    before, after, ev0_list, ev1_list, nrv_list, disc_cost_list = [], [], [], [], [], []
     for rec in flagged_rows:
         c = engine.generate_action_card(rec)
         s = c["counterfactual_simulation"]
@@ -235,20 +236,43 @@ def main():
         ev0_list.append(fi["expected_revenue_no_action_12m"])
         ev1_list.append(fi["expected_revenue_with_action_12m"])
         nrv_list.append(fi["net_retention_value_12m"])
+        disc_cost_list.append(fi["monthly_charge_saved"] * 12.0)
     before, after = np.array(before), np.array(after)
     nrv_arr = np.array(nrv_list)
+    disc_arr = np.array(disc_cost_list)
+    fp_mask = (flagged_y == 0)
+    tp_mask = (flagged_y == 1)
+
+    # Financial sensitivity across acceptance rate rho and fixed operational cost C_ops
+    sensitivity = []
+    for rho in (1.0, 0.5, 0.3):
+        for c_ops in (0.0, 20.0, 50.0):
+            # Only accepting customers receive the offer; operational cost applies per accepted offer
+            net_per_flagged = rho * (nrv_arr - c_ops)
+            sensitivity.append({
+                "acceptance_rate": rho,
+                "c_ops": c_ops,
+                "mean_nrv": round(float(net_per_flagged.mean()), 2),
+                "total_nrv": round(float(net_per_flagged.sum()), 2),
+            })
+
     population = {
         "n_test_flagged": int(len(flagged_rows)),
-        "mean_before_pct": round(float(before.mean()), 1),
-        "mean_after_pct": round(float(after.mean()), 1),
+        "n_tp": int(tp_mask.sum()),
+        "n_fp": int(fp_mask.sum()),
+        "mean_before_cal_pct": round(float(before.mean()), 1),
+        "mean_after_cal_pct": round(float(after.mean()), 1),
         "mean_reduction_pts": round(float((before - after).mean()), 1),
         "mean_ev_no_action": round(float(np.mean(ev0_list)), 2),
         "mean_ev_with_action": round(float(np.mean(ev1_list)), 2),
         "mean_expected_nrv": round(float(nrv_arr.mean()), 2),
         "total_expected_nrv": round(float(nrv_arr.sum()), 2),
         "share_positive_nrv": round(float((nrv_arr > 0).mean()), 3),
+        "fp_mean_discount_12m": round(float(disc_arr[fp_mask].mean()), 2),
+        "fp_total_cannibalization_12m": round(float(disc_arr[fp_mask].sum()), 2),
+        "sensitivity": sensitivity,
     }
-    print("  test-cohort flagged effect:", population)
+    print("  test-cohort calibrated effect:", {k: v for k, v in population.items() if k != "sensitivity"})
 
     old_arpu = PROTOTYPE["MonthlyCharges"]
     new_arpu = round(old_arpu * 0.70, 2)
