@@ -817,8 +817,12 @@ if "Chẩn Đoán & Giữ Chân" in nav_mode:
     pkg_name = action_card.get("recommended_package") or action_card.get("prescriptive_action", {}).get(
         "recommended_package", "Gói Cước Ưu Đãi Cam Kết 12 Tháng"
     )
-    sim_annual_rev = round(c_monthly * 12, 2)
-    sim_nrv = round(sim_new_monthly * 12, 2)
+    # Expected 12-month revenue = retention probability x revenue
+    ev_no_action = (1 - active_prob) * c_monthly * 12
+    ev_with_action = (1 - sim_prob) * sim_new_monthly * 12
+    sim_nrv = ev_with_action - ev_no_action
+    nrv_color = "#059669" if sim_nrv >= 0 else "#DC2626"
+    nrv_sign = "+" if sim_nrv >= 0 else "-"
 
     with col_act2:
         render_html(f"""
@@ -841,8 +845,9 @@ if "Chẩn Đoán & Giữ Chân" in nav_mode:
             
             <div style="font-size: 0.84rem; color: #4B5563; line-height: 1.6;">
                 Mức giảm rủi ro đạt được: <b style="color: #059669;">Giảm {sim_delta}%</b><br>
-                Doanh thu bảo toàn 12 tháng: <b style="color: #111827;">${sim_annual_rev:,.2f}</b><br>
-                Giá trị kinh tế ròng thu về: <b style="color: #2563EB;">+${sim_nrv:,.2f}</b>
+                Doanh thu kỳ vọng 12 tháng (không can thiệp): <b style="color: #111827;">${ev_no_action:,.2f}</b><br>
+                Doanh thu kỳ vọng 12 tháng (có can thiệp): <b style="color: #111827;">${ev_with_action:,.2f}</b><br>
+                Giá trị giữ chân ròng kỳ vọng (NRV): <b style="color: {nrv_color};">{nrv_sign}${abs(sim_nrv):,.2f}</b>
             </div>
         </div>
         """)

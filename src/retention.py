@@ -191,10 +191,14 @@ class PrescriptiveRetentionEngine:
         risk_reduction_pct = round(current_risk_pct - simulated_risk_pct, 1)
         new_risk_level = "High" if simulated_prob >= 0.7 else ("Medium" if simulated_prob >= 0.4 else "Low")
         
-        net_retention_value = round((risk_reduction_pct / 100.0) * current_monthly * 12, 2)
+        # Expected-value economics over a 12-month horizon:
+        # revenue is only realised if the subscriber stays, so each scenario is
+        # weighted by its retention probability (1 - P(churn)).
+        new_monthly = float(modified_data["MonthlyCharges"])
+        ev_no_action = (1.0 - current_prob) * current_monthly * 12
+        ev_with_action = (1.0 - simulated_prob) * new_monthly * 12
+        net_retention_value = round(ev_with_action - ev_no_action, 2)
         
-        annual_revenue_protected = round(current_monthly * 12, 2)
-        net_retained_value_12m = round(float(modified_data["MonthlyCharges"]) * 12, 2)
 
         action_card = {
             "customer_id": customer_data.get("customerID", "Unknown"),
@@ -215,12 +219,10 @@ class PrescriptiveRetentionEngine:
                 "is_effective": bool(risk_reduction_pct > 0),
             },
             "financial_impact": {
+                "expected_revenue_no_action_12m": round(ev_no_action, 2),
+                "expected_revenue_with_action_12m": round(ev_with_action, 2),
                 "net_retention_value_12m": net_retention_value,
-                "monthly_charge_saved": round(current_monthly - float(modified_data["MonthlyCharges"]), 2),
-            },
-            "business_impact": {
-                "annual_revenue_protected": f"${annual_revenue_protected:,.2f}",
-                "net_retained_value": f"+${net_retained_value_12m:,.2f}",
+                "monthly_charge_saved": round(current_monthly - new_monthly, 2),
             },
             "retention_status": "Intervention Recommended" if current_risk_pct >= 40.0 else "Stable - Monitor Only"
         }

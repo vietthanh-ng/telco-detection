@@ -28,6 +28,11 @@ from src.retention import PrescriptiveRetentionEngine  # noqa: E402
 from src.train import run_benchmark  # noqa: E402
 
 BLUE, RED, GREEN, GREY, ORANGE = "#7fa8d6", "#e8908a", "#8fc9a6", "#a9b0b8", "#f0c48a"
+DISPLAY = {
+    "NumPy Scratch": "Weighted L2 Logistic (NumPy)",
+    "Scikit-Learn": "Scikit-Learn (L-BFGS)",
+    "LightGBM": "LightGBM Classifier",
+}
 COLORS = {"NumPy Scratch": BLUE, "Scikit-Learn": RED, "LightGBM": GREEN}
 STYLES = {"NumPy Scratch": "-", "Scikit-Learn": "--", "LightGBM": ":"}
 
@@ -54,14 +59,14 @@ T = {
         "random": "Random", "pr_title": "Precision-Recall curve", "recall": "Recall",
         "precision": "Precision", "baseline": "Baseline prevalence ({p:.1%})",
         "cm_title": "{m} (threshold {t:.2f})", "pred": "Predicted", "actual": "Actual",
-        "feat_title": "Top 12 features (NumPy Scratch model)",
-        "feat_x": "Weight $w_j$ (red: raises churn risk, blue: lowers it)",
+        "feat_title": "Top 12 features (standardized 1-SD log-odds impact)",
+        "feat_x": "Standardized impact $w_j \\cdot \\sigma_j$ (red: raises churn risk, blue: lowers)",
         "cmp_title": "Model comparison on the test set",
         "cf_title": "Counterfactual risk simulation", "cf_y": "Predicted churn probability (%)",
         "cf_pre": "Before\n(month-to-month, ${a:.2f}/mo)", "cf_post": "After\n(12-month plan, ${b:.2f}/mo)",
-        "cf_reduction": "Risk reduction:\n{d:.1f} pts",
-        "fin_title": "Economic impact (12-month horizon)", "fin_y": "Value (USD)",
-        "fin_cats": ["Revenue\nprotected", "Discount\ncost", "Net retained\nvalue (NRV)"],
+        "cf_reduction": "Risk reduction:\n-{d:.1f} pts",
+        "fin_title": "Expected 12-month value (retention-weighted)", "fin_y": "Expected value (USD)",
+        "fin_cats": ["Expected rev.\n(no action)", "Expected rev.\n(with action)", "Expected\nNRV gain"],
     },
     "vi": {
         "stay": "Ở lại", "churn": "Rời mạng", "label_dist": "Phân bố nhãn (N = {n:,})",
@@ -74,14 +79,14 @@ T = {
         "random": "Ngẫu nhiên", "pr_title": "Đường cong Precision-Recall", "recall": "Độ nhạy (Recall)",
         "precision": "Độ chính xác (Precision)", "baseline": "Tỷ lệ nền ({p:.1%})",
         "cm_title": "{m} (ngưỡng {t:.2f})", "pred": "Dự đoán", "actual": "Thực tế",
-        "feat_title": "12 đặc trưng quan trọng nhất (mô hình NumPy)",
-        "feat_x": "Trọng số $w_j$ (đỏ: tăng nguy cơ rời mạng, xanh: giảm)",
+        "feat_title": "12 đặc trưng quan trọng nhất (tác động chuẩn hóa 1-SD)",
+        "feat_x": "Tác động chuẩn hóa $w_j \\cdot \\sigma_j$ (đỏ: tăng rủi ro, xanh: giảm)",
         "cmp_title": "So sánh các mô hình trên tập kiểm tra",
         "cf_title": "Mô phỏng phản thực tế về rủi ro", "cf_y": "Xác suất rời mạng dự đoán (%)",
         "cf_pre": "Trước\n(hợp đồng tháng, ${a:.2f}/tháng)", "cf_post": "Sau\n(gói 12 tháng, ${b:.2f}/tháng)",
-        "cf_reduction": "Giảm rủi ro:\n{d:.1f} điểm %",
-        "fin_title": "Tác động kinh tế (12 tháng)", "fin_y": "Giá trị (USD)",
-        "fin_cats": ["Doanh thu\nđược giữ", "Chi phí\nchiết khấu", "Giá trị giữ chân\nròng (NRV)"],
+        "cf_reduction": "Giảm rủi ro:\n-{d:.1f} điểm %",
+        "fin_title": "Giá trị kỳ vọng 12 tháng (có xét xác suất ở lại)", "fin_y": "Giá trị kỳ vọng (USD)",
+        "fin_cats": ["Doanh thu kỳ vọng\n(không can thiệp)", "Doanh thu kỳ vọng\n(có can thiệp)", "Lợi ích ròng\nkỳ vọng (NRV)"],
     },
 }
 
@@ -141,7 +146,7 @@ def main():
     fig, ax = plt.subplots(figsize=(6.5, 4))
     ax.plot(scratch.train_loss_history, color=BLUE, lw=2, label=t["train_loss"])
     ax.plot(scratch.val_loss_history, color=RED, lw=2, ls="--", label=t["val_loss"])
-    best = int(np.argmin(scratch.val_loss_history)) + 1
+    best = int(bench["training"]["best_epoch"]) or (int(np.argmin(scratch.val_loss_history)) + 1)
     ax.axvline(best, color=GREY, ls=":", lw=1.2, label=t["best_ckpt"].format(e=best))
     ax.set_xlabel(t["iter"])
     ax.set_ylabel(t["loss_y"])
@@ -154,8 +159,9 @@ def main():
     for n in names:
         fpr, tpr, auc = ModelEvaluator.roc_curve_and_auc(y_te, probs[n])
         rec, prec, pra = ModelEvaluator.pr_curve_and_auc(y_te, probs[n])
-        ax[0].plot(fpr, tpr, color=COLORS[n], ls=STYLES[n], lw=2, label=f"{n} (AUC = {auc:.4f})")
-        ax[1].plot(rec[1:], prec[1:], color=COLORS[n], ls=STYLES[n], lw=2, label=f"{n} (PR-AUC = {pra:.4f})")
+        lbl = DISPLAY.get(n, n)
+        ax[0].plot(fpr, tpr, color=COLORS[n], ls=STYLES[n], lw=2, label=f"{lbl} (AUC = {auc:.4f})")
+        ax[1].plot(rec[1:], prec[1:], color=COLORS[n], ls=STYLES[n], lw=2, label=f"{lbl} (PR-AUC = {pra:.4f})")
     ax[0].plot([0, 1], [0, 1], color=GREY, ls="-.", lw=1, label=t["random"])
     ax[0].set(title=t["roc_title"], xlabel=t["fpr"], ylabel=t["tpr"])
     ax[1].axhline(y_te.mean(), color=GREY, ls="-.", lw=1, label=t["baseline"].format(p=y_te.mean()))
@@ -178,12 +184,14 @@ def main():
         a.set_yticks([0, 1], [t["stay"], t["churn"]])
         a.set_xlabel(t["pred"])
         a.set_ylabel(t["actual"])
-        a.set_title(t["cm_title"].format(m=n, t=r["Optimal Threshold"]), fontsize=10)
+        a.set_title(t["cm_title"].format(m=DISPLAY.get(n, n), t=r["Optimal Threshold"]), fontsize=9.5)
     save(fig, f"{args.prefix}04_confusion_matrices.png")
 
-    # 5. Feature importance
+    # 5. Feature importance (standardized 1-SD log-odds impact: w_j * std_j on training set)
     w = pd.Series(scratch.weights, index=prep.feature_names_)
-    top = w.reindex(w.abs().sort_values(ascending=False).head(12).index)[::-1]
+    stds = pd.Series(np.std(bench["X_train"], axis=0), index=prep.feature_names_)
+    std_impact = w * stds
+    top = std_impact.reindex(std_impact.abs().sort_values(ascending=False).head(12).index)[::-1]
     fig, ax = plt.subplots(figsize=(7.5, 5))
     ax.barh(top.index, top.values, color=[RED if v > 0 else BLUE for v in top.values])
     ax.axvline(0, color="#888888", lw=0.8)
@@ -198,7 +206,7 @@ def main():
     fig, ax = plt.subplots(figsize=(7.5, 4.2))
     for k, n in enumerate(names):
         vals = [res[n][m] for m in labels]
-        bars = ax.bar(x + k * wd - 0.4 + wd / 2, vals, wd, label=n, color=COLORS[n])
+        bars = ax.bar(x + k * wd - 0.4 + wd / 2, vals, wd, label=DISPLAY.get(n, n), color=COLORS[n])
         for b, v in zip(bars, vals):
             ax.text(b.get_x() + b.get_width() / 2, v + 0.01, f"{v:.3f}", ha="center", fontsize=8)
     ax.set_xticks(x, labels)
@@ -207,33 +215,47 @@ def main():
     ax.legend(loc="lower right")
     save(fig, f"{args.prefix}06_model_comparison.png")
 
-    # 7. Counterfactual simulation (real retention engine on the prototype subscriber)
+    # 7. Counterfactual simulation (real retention engine on the prototype subscriber + test cohort summary)
     engine = PrescriptiveRetentionEngine(scratch, prep)
     card = engine.generate_action_card(PROTOTYPE)
     cf = card["counterfactual_simulation"]
-    # Population-level effect: every subscriber flagged high-risk (p >= tau*) in the dataset
-    X_all, _ = prep.transform(df)
-    p_all = scratch.predict_proba(X_all)[:, 1]
-    flagged = np.where(p_all >= res["NumPy Scratch"]["Optimal Threshold"])[0]
-    records = df.to_dict("records")
-    before, after = [], []
-    for i in flagged:
-        c = engine.generate_action_card(records[i])["counterfactual_simulation"]
-        before.append(c["before_risk_pct"])
-        after.append(c["after_risk_pct"])
+    fin = card["financial_impact"]
+
+    # Population-level effect on the held-out test set for subscribers flagged >= tau*
+    p_test = probs["NumPy Scratch"]
+    flagged_local = np.where(p_test >= res["NumPy Scratch"]["Optimal Threshold"])[0]
+    flagged_rows = bench["raw_df"].iloc[bench["test_idx"][flagged_local]].to_dict("records")
+    before, after, ev0_list, ev1_list, nrv_list = [], [], [], [], []
+    for rec in flagged_rows:
+        c = engine.generate_action_card(rec)
+        s = c["counterfactual_simulation"]
+        fi = c["financial_impact"]
+        before.append(s["before_risk_pct"])
+        after.append(s["after_risk_pct"])
+        ev0_list.append(fi["expected_revenue_no_action_12m"])
+        ev1_list.append(fi["expected_revenue_with_action_12m"])
+        nrv_list.append(fi["net_retention_value_12m"])
     before, after = np.array(before), np.array(after)
+    nrv_arr = np.array(nrv_list)
     population = {
-        "n_flagged": int(len(flagged)), "mean_before": round(float(before.mean()), 1),
-        "mean_after": round(float(after.mean()), 1),
-        "mean_reduction": round(float((before - after).mean()), 1),
-        "share_reduced": round(float(((before - after) > 0).mean()), 3),
+        "n_test_flagged": int(len(flagged_rows)),
+        "mean_before_pct": round(float(before.mean()), 1),
+        "mean_after_pct": round(float(after.mean()), 1),
+        "mean_reduction_pts": round(float((before - after).mean()), 1),
+        "mean_ev_no_action": round(float(np.mean(ev0_list)), 2),
+        "mean_ev_with_action": round(float(np.mean(ev1_list)), 2),
+        "mean_expected_nrv": round(float(nrv_arr.mean()), 2),
+        "total_expected_nrv": round(float(nrv_arr.sum()), 2),
+        "share_positive_nrv": round(float((nrv_arr > 0).mean()), 3),
     }
-    print("  population effect:", population)
+    print("  test-cohort flagged effect:", population)
+
     old_arpu = PROTOTYPE["MonthlyCharges"]
     new_arpu = round(old_arpu * 0.70, 2)
-    revenue = old_arpu * 12
-    cost = (old_arpu - new_arpu) * 12
-    nrv = revenue - cost
+    ev0 = fin["expected_revenue_no_action_12m"]
+    ev1 = fin["expected_revenue_with_action_12m"]
+    nrv = fin["net_retention_value_12m"]
+
     fig, ax = plt.subplots(1, 2, figsize=(11, 4.4))
     bars = ax[0].bar([t["cf_pre"].format(a=old_arpu), t["cf_post"].format(b=new_arpu)],
                      [cf["before_risk_pct"], cf["after_risk_pct"]], color=[RED, GREEN], width=0.5)
@@ -242,24 +264,24 @@ def main():
     ax[0].set_ylim(0, 100)
     ax[0].set_ylabel(t["cf_y"])
     ax[0].set_title(t["cf_title"])
-    ax[0].text(0.5, 0.62, t["cf_reduction"].format(d=cf["risk_reduction_pct"]), ha="center",
+    ax[0].text(0.5, 0.78, t["cf_reduction"].format(d=cf["risk_reduction_pct"]), ha="center",
                transform=ax[0].transAxes, fontweight="bold")
-    vals = [revenue, cost, nrv]
-    bars = ax[1].bar(t["fin_cats"], vals, color=[BLUE, ORANGE, GREEN], width=0.55)
+    vals = [ev0, ev1, nrv]
+    bars = ax[1].bar(t["fin_cats"], vals, color=[GREY, BLUE, GREEN], width=0.55)
     for b, v in zip(bars, vals):
-        ax[1].text(b.get_x() + b.get_width() / 2, v + 20, f"${v:,.2f}", ha="center", fontweight="bold")
+        ax[1].text(b.get_x() + b.get_width() / 2, v + 12, f"${v:,.2f}", ha="center", fontweight="bold")
     ax[1].set_ylim(0, max(vals) * 1.18)
     ax[1].set_ylabel(t["fin_y"])
     ax[1].set_title(t["fin_title"])
     save(fig, f"{args.prefix}07_counterfactual_simulation.png")
 
     with open(os.path.join(out_dir, "metrics.json"), "w", encoding="utf-8") as f:
-        json.dump({"benchmark": res, "sizes": bench["sizes"], "best_epoch": best,
-                   "epochs_run": len(scratch.train_loss_history),
-                   "top_weights": {k: round(float(v), 3) for k, v in w.reindex(w.abs().sort_values(ascending=False).index).items()},
-                   "population_effect": population,
-                   "counterfactual": {**cf, "new_charge": new_arpu, "revenue": revenue, "cost": cost, "nrv": nrv,
-                                      "actions": card["prescribed_actions"]}},
+        json.dump({"benchmark": res, "sizes": bench["sizes"], "training": bench["training"],
+                   "raw_weights": {k: round(float(v), 3) for k, v in w.reindex(w.abs().sort_values(ascending=False).index).items()},
+                   "standardized_impact": {k: round(float(v), 3) for k, v in std_impact.reindex(std_impact.abs().sort_values(ascending=False).index).items()},
+                   "population_effect_test": population,
+                   "counterfactual": {**cf, "new_charge": new_arpu, "ev_no_action": ev0, "ev_with_action": ev1,
+                                      "expected_nrv": nrv, "actions": card["prescribed_actions"]}},
                   f, indent=2, ensure_ascii=False)
     print(f"\nDone. Charts saved in: {out_dir}")
     for n in names:

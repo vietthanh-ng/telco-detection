@@ -25,7 +25,7 @@ from src.model import LogisticRegressionFromScratch, ModelEvaluator
 
 # Hyperparameters of the primary model (reported in the papers)
 LEARNING_RATE = 0.08
-NUM_ITERATIONS = 1500
+NUM_ITERATIONS = 5000  # upper bound; training normally stops earlier via early stopping
 LAMBDA_REG = 0.005
 PATIENCE = 40
 SEED = 42
@@ -43,6 +43,17 @@ def _latency_ms_per_record(predict_fn, X, n_calls=300):
     return float(np.median(times)) * 1000.0
 
 
+def _batch_latency_ms_per_record(predict_fn, X, repeats=50):
+    """Best-of-`repeats` batch inference time on the whole test set, divided per record."""
+    predict_fn(X)  # warm-up
+    best = float("inf")
+    for _ in range(repeats):
+        t0 = time.perf_counter()
+        predict_fn(X)
+        best = min(best, time.perf_counter() - t0)
+    return best / len(X) * 1000.0
+
+
 def run_benchmark(save_artifacts=False):
     data_path = os.path.join(project_root, "data", "WA_Fn-UseC_-Telco-Customer-Churn.csv")
     if not os.path.exists(data_path):
@@ -54,8 +65,12 @@ def run_benchmark(save_artifacts=False):
     if save_artifacts:
         preprocessor.save_state(os.path.join(current_dir, "preprocessor_state.json"))
 
-    X_tv, X_test, y_tv, y_test = stratified_train_test_split(X, y, test_size=0.2, random_state=SEED)
-    X_train, X_val, y_train, y_val = stratified_train_test_split(X_tv, y_tv, test_size=0.125, random_state=SEED)
+    # Split row indices (not features) so raw test records can be recovered later;
+    # the split depends only on y and the seed, so this is identical to splitting X directly.
+    idx = np.arange(len(y))
+    idx_tv, idx_test, y_tv, y_test = stratified_train_test_split(idx, y, test_size=0.2, random_state=SEED)
+    idx_train, idx_val, y_train, y_val = stratified_train_test_split(idx_tv, y_tv, test_size=0.125, random_state=SEED)
+    X_train, X_val, X_test = X[idx_train], X[idx_val], X[idx_test]
 
     scratch = LogisticRegressionFromScratch(
         learning_rate=LEARNING_RATE, num_iterations=NUM_ITERATIONS, lambda_reg=LAMBDA_REG,
@@ -94,14 +109,21 @@ def run_benchmark(save_artifacts=False):
             "Precision": round(m["precision"], 4),
             "Optimal Threshold": round(thr, 2),
             "TP": int(m["tp"]), "FP": int(m["fp"]), "TN": int(m["tn"]), "FN": int(m["fn"]),
-            "Latency ms/record": round(_latency_ms_per_record(predict_proba, X_test), 4),
+            "Latency ms/record (single)": round(_latency_ms_per_record(predict_proba, X_test), 4),
+            "Latency ms/record (batch)": round(_batch_latency_ms_per_record(predict_proba, X_test), 5),
         }
         probs[name] = p_test
 
     sizes = {"train": len(y_train), "val": len(y_val), "test": len(y_test), "features": int(X.shape[1])}
+    training = {
+        "epochs_run": len(scratch.train_loss_history),
+        "best_epoch": int(scratch.best_iteration_),
+        "stopped_early": bool(scratch.stopped_early_),
+    }
     return {
         "results": results, "probs": probs, "scratch": scratch, "preprocessor": preprocessor,
-        "y_test": y_test, "sizes": sizes,
+        "y_test": y_test, "sizes": sizes, "training": training,
+        "X_train": X_train, "test_idx": idx_test, "raw_df": df_raw,
     }
 
 
@@ -110,6 +132,7 @@ def main():
     print("\nBENCHMARK RESULTS:")
     print(json.dumps(out["results"], indent=2))
     print("Split sizes:", out["sizes"])
+    print("Training:", out["training"])
     docs_dir = os.path.join(project_root, "docs")
     os.makedirs(docs_dir, exist_ok=True)
     with open(os.path.join(docs_dir, "benchmark_summary.json"), "w", encoding="utf-8") as f:

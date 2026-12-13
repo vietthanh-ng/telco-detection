@@ -21,7 +21,7 @@ Evaluated on the held-out test set (**1,409 subscribers**, 26.54% churn prevalen
 
 | Model | Threshold ($\tau^*$) | ROC-AUC | PR-AUC | F1-Macro | Recall | Precision |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **NumPy Scratch ($L_2$ Weighted LR)** | 0.64 | 0.8579 | 0.6980 | 0.7597 | 68.45% | 62.44% |
+| **Weighted $L_2$ Logistic (NumPy)** | 0.64 | 0.8586 | 0.6988 | 0.7593 | 68.72% | 62.23% |
 | **Scikit-Learn Logistic (L-BFGS)** | 0.67 | **0.8607** | **0.7015** | **0.7609** | 66.84% | **63.61%** |
 | **LightGBM Classifier** | 0.64 | 0.8547 | 0.6865 | 0.7465 | 63.37% | 62.37% |
 

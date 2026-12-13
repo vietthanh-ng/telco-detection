@@ -107,6 +107,8 @@ class LogisticRegressionFromScratch:
         best_weights = self.weights.copy()
         best_bias = self.bias
         patience_counter = 0
+        self.best_iteration_ = 0
+        self.stopped_early_ = False
 
         self.train_loss_history = []
         self.val_loss_history = []
@@ -128,12 +130,14 @@ class LogisticRegressionFromScratch:
                     best_weights = self.weights.copy()
                     best_bias = self.bias
                     patience_counter = 0
+                    self.best_iteration_ = i + 1
                 else:
                     patience_counter += 1
 
                 if self.early_stopping and patience_counter >= self.patience:
                     self.weights = best_weights
                     self.bias = best_bias
+                    self.stopped_early_ = True
                     break
 
             error = (y_pred_prob - y) * sample_weights

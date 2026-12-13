@@ -1,16 +1,17 @@
 {
   "NumPy Scratch": {
-    "ROC-AUC": 0.8579,
-    "PR-AUC": 0.698,
-    "F1-Macro": 0.7597,
-    "Recall": 0.6845,
-    "Precision": 0.6244,
+    "ROC-AUC": 0.8586,
+    "PR-AUC": 0.6988,
+    "F1-Macro": 0.7593,
+    "Recall": 0.6872,
+    "Precision": 0.6223,
     "Optimal Threshold": 0.64,
-    "TP": 256,
-    "FP": 154,
-    "TN": 881,
-    "FN": 118,
-    "Latency ms/record": 0.0033
+    "TP": 257,
+    "FP": 156,
+    "TN": 879,
+    "FN": 117,
+    "Latency ms/record (single)": 0.0033,
+    "Latency ms/record (batch)": 1e-05
   },
   "Scikit-Learn": {
     "ROC-AUC": 0.8607,
@@ -23,19 +24,7 @@
     "FP": 143,
     "TN": 892,
     "FN": 124,
-    "Latency ms/record": 0.0302
-  },
-  "LightGBM": {
-    "ROC-AUC": 0.8547,
-    "PR-AUC": 0.6865,
-    "F1-Macro": 0.7465,
-    "Recall": 0.6337,
-    "Precision": 0.6237,
-    "Optimal Threshold": 0.64,
-    "TP": 237,
-    "FP": 143,
-    "TN": 892,
-    "FN": 137,
-    "Latency ms/record": 0.1842
+    "Latency ms/record (single)": 0.0289,
+    "Latency ms/record (batch)": 4e-05
   }
 }
