@@ -2,7 +2,8 @@
 
 Hệ thống học máy khép kín cho bài toán dự báo nguy cơ khách hàng rời mạng (Customer Churn), giải thích nguyên nhân theo tác động chuẩn hóa (Explainable AI) và mô phỏng chính sách giữ chân có định lượng giá trị kỳ vọng trên tập dữ liệu **IBM Telco Customer Churn** (**7,043 thuê bao**).
 
-**Nhóm 10:** Nguyễn Việt Thành (202517062), Hoàng Trung Kiên (202517020)
+**Nhóm 10:** Nguyễn Việt Thành (202517062), Hoàng Trung Kiên (202517020)  
+**Giảng viên hướng dẫn:** TS. Đàm Quang Tuấn
 
 ---
 
