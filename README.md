@@ -39,7 +39,7 @@ git clone https://github.com/vietthanh-ng/telco-detection.git
 cd telco-detection
 ```
 
-### Bước 2: Chạy bằng một lệnh duy nhất
+### Bước 2: Chạy bằng một lệnh
 
 #### Trên macOS / Linux (mở **Terminal**)
 ```bash
@@ -87,6 +87,6 @@ python run.py train
 
 ---
 
-## 5. Báo cáo kỹ thuật
+## 5. Báo cáo
 
-- **Báo cáo đầy đủ (PDF — Tiếng Anh, chuẩn IEEE):** [docs/paper.pdf](docs/paper.pdf)
+- **Báo cáo:** [docs/paper.pdf](docs/paper.pdf)
