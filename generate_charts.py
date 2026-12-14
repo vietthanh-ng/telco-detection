@@ -166,8 +166,9 @@ def main():
     ax[0].set(title=t["roc_title"], xlabel=t["fpr"], ylabel=t["tpr"])
     ax[1].axhline(y_te.mean(), color=GREY, ls="-.", lw=1, label=t["baseline"].format(p=y_te.mean()))
     ax[1].set(title=t["pr_title"], xlabel=t["recall"], ylabel=t["precision"])
-    ax[0].legend(loc="lower right", fontsize=8)
-    ax[1].legend(loc="upper right", fontsize=8)
+    ax[0].legend(loc="lower right", fontsize=8, framealpha=0.92)
+    ax[1].set_ylim(0.0, 1.05)
+    ax[1].legend(loc="lower left", bbox_to_anchor=(0.04, 0.28), fontsize=8, framealpha=0.92)
     save(fig, f"{args.prefix}03_roc_pr_curves.png")
 
     # 4. Confusion matrices (each model at its own validation-optimal threshold)
