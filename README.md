@@ -1,25 +1,25 @@
-# Telco Customer Churn Intelligence & Retention Copilot
+# Hệ Thống Dự Báo Rời Mạng & Hỗ Trợ Giữ Chân Khách Hàng Viễn Thông
 
-An end-to-end machine learning system for predicting telecommunications customer churn, attributing individual risk drivers (Explainable AI), and simulating actionable retention strategies on the **IBM Telco Customer Churn** dataset (**7,043 subscribers**).
+Hệ thống học máy khép kín cho bài toán dự báo nguy cơ khách hàng rời mạng (Customer Churn), giải thích nguyên nhân theo tác động chuẩn hóa (Explainable AI) và mô phỏng chính sách giữ chân có định lượng giá trị kỳ vọng trên tập dữ liệu **IBM Telco Customer Churn** (**7,043 thuê bao**).
 
-**Authors:** Nguyen Viet Thanh, Hoang Trung Kien
-
----
-
-## 1. Key Capabilities
-
-- **Imbalance-Aware Churn Prediction:** Custom NumPy implementation of $L_2$-regularized, class-weighted Logistic Regression with numerically stable piecewise Sigmoid activation and validation-tuned decision thresholds.
-- **Model Benchmarking:** Reproducible side-by-side comparison against Scikit-Learn (`LogisticRegression`, L-BFGS) and LightGBM on an identical stratified 70/10/20 split (`random_state=42`).
-- **Explainable AI (XAI):** Transparent per-subscriber feature attribution highlighting top risk catalysts and retention anchors.
-- **Interactive What-If Retention Simulator (Streamlit):** Search and filter all 7,043 subscribers, diagnose new customer profiles in real time, simulate contract/discount/support interventions, and review tailored retention scripts.
+**Nhóm 10:** Nguyễn Việt Thành (202517062), Hoàng Trung Kiên (202517020)
 
 ---
 
-## 2. Benchmark Results
+## 1. Tính năng chính
 
-Evaluated on the held-out test set (**1,409 subscribers**, 26.54% churn prevalence), with each model calibrated at its validation-optimal F1-macro threshold:
+- **Dự báo rủi ro rời mạng trên dữ liệu mất cân bằng:** Cài đặt mô hình Logistic Regression có trọng số lớp và điều chuẩn $L_2$ bằng NumPy, tích hợp hàm Sigmoid phân đoạn ổn định số học, cơ chế dừng sớm (Early Stopping) và tối ưu ngưỡng quyết định trên tập Validation.
+- **Đối chứng thực nghiệm minh bạch:** So sánh trực tiếp với Scikit-Learn (`LogisticRegression`, L-BFGS) và LightGBM trên cùng một phép chia phân tầng 70/10/20 chống rò rỉ dữ liệu (`random_state=42`, chỉ chuẩn hóa trên tập Train).
+- **Giải thích mô hình (XAI — chuẩn hóa 1-SD):** Xếp hạng mức độ tác động của đặc trưng theo độ lệch chuẩn ($w_j \cdot \sigma_j$) giúp so sánh công bằng giữa biến liên tục và biến phân loại.
+- **Mô phỏng phản thực tế & Giao diện tương tác (Streamlit):** Hiệu chỉnh xác suất bằng công thức prior-odds (giảm Brier Score 18.2%: `0.1572 → 0.1286`), tính Giá trị Giữ chân Thuần kỳ vọng ($\text{NRV}_{\text{exp}}$) qua thanh trượt What-If thời gian thực và hỗ trợ tra cứu toàn bộ 7,043 thuê bao.
 
-| Model | Threshold ($\tau^*$) | ROC-AUC | PR-AUC | F1-Macro | Recall | Precision |
+---
+
+## 2. Kết quả thực nghiệm
+
+Đánh giá trên tập kiểm thử độc lập (**1,409 thuê bao**, tỷ lệ rời mạng 26.54%), mỗi mô hình được hiệu chỉnh tại ngưỡng $\tau^*$ tối ưu F1-Macro trên tập Validation:
+
+| Mô hình | Ngưỡng ($\tau^*$) | ROC-AUC | PR-AUC | F1-Macro | Độ nhạy (Recall) | Độ chính xác (Precision) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | **Weighted $L_2$ Logistic (NumPy)** | 0.64 | 0.8586 | 0.6988 | 0.7593 | **68.72%** | 62.23% |
 | **Scikit-Learn Logistic (L-BFGS)** | 0.67 | **0.8608** | **0.7014** | 0.7602 | 66.84% | **63.45%** |
@@ -27,65 +27,65 @@ Evaluated on the held-out test set (**1,409 subscribers**, 26.54% churn prevalen
 
 ---
 
-## 3. Quick Start (macOS, Linux & Windows)
+## 3. Hướng dẫn cài đặt và khởi chạy (macOS, Linux & Windows)
 
-**Prerequisite:** **Python 3.9+** installed (with internet access on the first run so `run.py` can automatically install any missing packages).
+**Yêu cầu:** Máy đã cài **Python 3.9+** (có kết nối mạng ở lần chạy đầu tiên để `run.py` tự động cài các thư viện tối thiểu còn thiếu).
 
-### Step 1: Download the Repository
-Click **Code → Download ZIP** and extract it, or clone via Git:
+### Bước 1: Tải mã nguồn
+Bấm nút **Code → Download ZIP** trên GitHub rồi giải nén, hoặc clone bằng Git:
 ```bash
 git clone https://github.com/vietthanh-ng/telco-detection.git
 cd telco-detection
 ```
 
-### Step 2: Run with a Single Command
+### Bước 2: Chạy bằng một lệnh duy nhất
 
-#### macOS / Linux (Terminal)
+#### Trên macOS / Linux (mở **Terminal**)
 ```bash
-# 1. Launch the interactive Streamlit Dashboard (http://localhost:8501)
+# 1. Mở Giao diện Web Streamlit (http://localhost:8501)
 python3 run.py
 
-# 2. Generate all 7 benchmark & analysis charts into charts/
+# 2. Sinh toàn bộ 7 đồ thị đánh giá vào thư mục charts/
 python3 run.py charts
 
-# 3. Retrain models and print benchmark metrics
+# 3. Huấn luyện lại mô hình & in bảng đối chứng
 python3 run.py train
 ```
 
-#### Windows (Command Prompt / PowerShell)
+#### Trên Windows (mở **Command Prompt** hoặc **PowerShell**)
 ```powershell
-# 1. Launch the interactive Streamlit Dashboard (http://localhost:8501)
+# 1. Mở Giao diện Web Streamlit (http://localhost:8501)
 python run.py
 
-# 2. Generate all 7 benchmark & analysis charts into charts\
+# 2. Sinh toàn bộ 7 đồ thị đánh giá vào thư mục charts\
 python run.py charts
 
-# 3. Retrain models and print benchmark metrics
+# 3. Huấn luyện lại mô hình & in bảng đối chứng
 python run.py train
 ```
 
-> **Notes:**
-> - Press `Ctrl + C` in the terminal to stop the Streamlit server.
-> - To pre-install all dependencies at once: `pip install -r requirements.txt`.
+> **Lưu ý:**
+> - Bấm `Ctrl + C` trong cửa sổ Terminal / PowerShell để tắt giao diện web Streamlit.
+> - Nếu muốn cài sẵn toàn bộ thư viện một lần trước khi chạy: `pip install -r requirements.txt`.
 
 ---
 
-## 4. Repository Structure
+## 4. Cấu trúc thư mục
 
 ```text
-├── app/                     # Interactive Streamlit dashboard
-├── charts/                  # Generated evaluation & analysis figures
-├── data/                    # IBM Telco Customer Churn dataset (7,043 rows)
-├── docs/                    # Technical paper (paper.pdf) and benchmark summary JSON
-├── notebooks/               # Exploratory data analysis (EDA) notebook
-├── src/                     # Preprocessing, NumPy LR model, training & XAI/retention modules
-├── generate_charts.py       # Script to regenerate all charts from real model runs
-├── run.py                   # Unified cross-platform launcher (auto-installs missing packages)
-└── requirements.txt         # Minimal Python dependency list
+├── app/                     # Giao diện web tương tác Streamlit
+├── charts/                  # 7 biểu đồ đánh giá sinh trực tiếp từ dữ liệu và mô hình thật
+├── data/                    # Tập dữ liệu IBM Telco Customer Churn (7,043 thuê bao)
+├── docs/                    # Báo cáo kỹ thuật (paper.pdf) và bảng số liệu đối chứng JSON
+├── notebooks/               # Notebook phân tích khám phá dữ liệu (EDA)
+├── src/                     # Tiền xử lý, mô hình NumPy LR, huấn luyện, XAI & mô phỏng giữ chân
+├── generate_charts.py       # Script sinh lại toàn bộ biểu đồ từ kết quả chạy thật
+├── run.py                   # Điểm khởi chạy thống nhất đa nền tảng (tự cài thư viện nếu thiếu)
+└── requirements.txt         # Danh sách thư viện Python gọn nhẹ
 ```
 
 ---
 
-## 5. Technical Paper
+## 5. Báo cáo kỹ thuật
 
-- **Full Paper (PDF):** [docs/paper.pdf](docs/paper.pdf)
+- **Báo cáo đầy đủ (PDF — Tiếng Anh, chuẩn IEEE):** [docs/paper.pdf](docs/paper.pdf)
